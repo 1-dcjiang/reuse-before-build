@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-25T00:00:00Z",
+  "canonical_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "entries": [
+    {
+      "slug": "claude-code",
+      "name": "Claude Code",
+      "class": "A",
+      "variant": "skill_dir",
+      "path": "dist/claude-code/skill/SKILL.md",
+      "bytes": 21135,
+      "sha256": "a3f1c9e2b7d4",
+      "budget": { "unit": "chars", "field": "description", "limit": 500, "used": 475 },
+      "trimmed": [],
+      "verified_at": "2026-11-09"
+    },
+    {
+      "slug": "agents-md",
+      "name": "AGENTS.md",
+      "class": "B",
+      "variant": "agents_md",
+      "path": "dist/agents-md/AGENTS.md",
+      "bytes": 4800,
+      "sha256": "b2e4d1f8a6c3",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000, "used": 1200 },
+      "trimmed": [],
+      "verified_at": "2026-11-09"
+    },
+    {
+      "slug": "cursor",
+      "name": "Cursor",
+      "class": "B",
+      "variant": "cursor_mdc",
+      "path": "dist/cursor/.cursor/rules/reuse-before-build.mdc",
+      "bytes": 2480,
+      "sha256": "c5a8e3b9d2f1",
+      "budget": { "unit": "chars", "field": "description", "limit": 500, "used": 620 },
+      "trimmed": ["worked-examples"],
+      "verified_at": "2026-11-09"
+    },
+    {
+      "slug": "github-copilot",
+      "name": "GitHub Copilot",
+      "class": "B",
+      "variant": "agents_md",
+      "path": "dist/github-copilot/.github/copilot-instructions.md",
+      "bytes": 3560,
+      "sha256": "d7b2f4a1c8e9",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000, "used": 890 },
+      "trimmed": [],
+      "verified_at": "2026-11-09"
+    },
+    {
+      "slug": "chatgpt",
+      "name": "ChatGPT",
+      "class": "C",
+      "variant": "chat_prompt",
+      "path": "dist/chatgpt/chat_prompt.zh.md",
+      "bytes": 1280,
+      "sha256": "e9c1a7d3f5b2",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500, "used": 320 },
+      "trimmed": [],
+      "verified_at": "2026-11-09"
+    }
+  ]
+}
