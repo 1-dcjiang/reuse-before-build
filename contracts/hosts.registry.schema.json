@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/1-dcjiang/reuse-before-build/contracts/hosts.registry.schema.json",
+  "title": "hosts.registry.json v1",
+  "description": "Machine-readable host matrix compiled from canonical SKILL.md and cross-checked with references/host-adapters.md.",
+  "type": "object",
+  "required": ["version", "hosts"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "hosts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "class",
+          "target",
+          "variant",
+          "verified_at",
+          "source_url",
+          "doc_anchor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": ["A", "B", "C", "D"]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paths": {
+            "type": "object",
+            "required": ["win", "mac", "linux"],
+            "additionalProperties": false,
+            "properties": {
+              "win": { "type": "string", "minLength": 1 },
+              "mac": { "type": "string", "minLength": 1 },
+              "linux": { "type": "string", "minLength": 1 }
+            }
+          },
+          "variant": {
+            "enum": [
+              "skill_dir",
+              "agents_md",
+              "claude_md",
+              "cursor_mdc",
+              "chat_prompt",
+              "system_prompt"
+            ]
+          },
+          "lang": {
+            "enum": ["en", "zh", "both"]
+          },
+          "budget": {
+            "type": "object",
+            "required": ["unit", "field", "limit"],
+            "additionalProperties": false,
+            "properties": {
+              "unit": { "enum": ["chars", "tokens"] },
+              "field": { "type": "string", "minLength": 1 },
+              "limit": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "doc_anchor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "host-adapters.md 里的章节锚点"
+          },
+          "doc_aliases": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "host-adapters.md 表格中用于双向反查的别名"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

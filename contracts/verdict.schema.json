@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/1-dcjiang/reuse-before-build/contracts/verdict.schema.json",
+  "title": "verdict.json v1",
+  "description": "Auditable reuse-before-build discovery, six-dimension triage, modifiability gate, and verdict record.",
+  "type": "object",
+  "required": [
+    "version",
+    "need",
+    "queries",
+    "generated_at",
+    "candidates",
+    "verdict",
+    "reason",
+    "next_action"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "need": {
+      "type": "string",
+      "minLength": 1
+    },
+    "queries": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repo",
+          "url",
+          "stars",
+          "pushed_at",
+          "license",
+          "open_issues",
+          "prs_welcome",
+          "scores",
+          "gate",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "repo": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+          "stars": {
+            "oneOf": [
+              { "type": "integer", "minimum": 0 },
+              { "const": "unavailable" }
+            ]
+          },
+          "pushed_at": {
+            "oneOf": [
+              { "type": "string", "format": "date-time" },
+              { "const": "unavailable" }
+            ]
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "open_issues": {
+            "oneOf": [
+              { "type": "integer", "minimum": 0 },
+              { "const": "unavailable" }
+            ]
+          },
+          "prs_welcome": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "const": "unavailable" }
+            ]
+          },
+          "scores": {
+            "type": "object",
+            "required": [
+              "activity",
+              "responsiveness",
+              "license",
+              "contribution",
+              "fit",
+              "quality"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              },
+              "responsiveness": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              },
+              "license": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              },
+              "contribution": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              },
+              "fit": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              },
+              "quality": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 0, "maximum": 5 },
+                  { "const": "unavailable" }
+                ]
+              }
+            }
+          },
+          "gate": {
+            "enum": ["green", "yellow", "red", "unavailable"]
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": ["Join", "Extend", "Fork", "Build"]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "next_action": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
