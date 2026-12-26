@@ -41,6 +41,17 @@ EVIDENCE_REQUIRED_IDS = {
     "prompts-table",
     "repo-version",
 }
+WORKSHOP_REQUIRED_IDS = {
+    "ws-template",
+    "ws-name",
+    "ws-goal",
+    "ws-editor",
+    "ws-strict",
+    "ws-check",
+    "ws-sandbox",
+    "ws-target-host",
+    "ws-pack",
+}
 EXTERNAL_REF_RE = re.compile(r"""(?:src|href)\s*=\s*["']https?://""", re.IGNORECASE)
 
 
@@ -55,10 +66,12 @@ class TestWebContract(unittest.TestCase):
         index_html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
         compare_html = (WEB_DIR / "compare.html").read_text(encoding="utf-8")
         evidence_html = (WEB_DIR / "evidence.html").read_text(encoding="utf-8")
+        workshop_html = (WEB_DIR / "workshop.html").read_text(encoding="utf-8")
 
         self.assertTrue(INDEX_REQUIRED_IDS.issubset(extract_html_ids(index_html)))
         self.assertTrue(COMPARE_REQUIRED_IDS.issubset(extract_html_ids(compare_html)))
         self.assertTrue(EVIDENCE_REQUIRED_IDS.issubset(extract_html_ids(evidence_html)))
+        self.assertTrue(WORKSHOP_REQUIRED_IDS.issubset(extract_html_ids(workshop_html)))
 
     def test_static_pages_have_zero_external_network_assets(self):
         for html_file in sorted(WEB_DIR.glob("*.html")):

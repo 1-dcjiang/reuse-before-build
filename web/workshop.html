@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reuse-before-build · Skill Foundry 通用技能工坊</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/workshop.css">
+</head>
+<body class="foundry">
+<div class="wrap">
+
+  <header class="foundry-bar">
+    <div class="brand">
+      <span class="brand-mark">SF</span>
+      <h1>Skill Foundry · 通用 AI 技能工坊</h1>
+      <span id="ws-mode-pill" class="mode-pill">离线静态模式</span>
+    </div>
+    <nav class="nav-pills" aria-label="主导航">
+      <a href="index.html">宿主选型</a>
+      <a class="active" href="workshop.html">技能工坊</a>
+      <a href="compare.html">产物对比</a>
+      <a href="evidence.html">证据台</a>
+    </nav>
+  </header>
+
+  <main class="studio-grid">
+    <!-- 左栏：模板选型 + 一句话生成 + 实时编辑器 -->
+    <section class="studio-pane left">
+      <div class="pane-section">
+        <div class="section-label">
+          <span>1 · 技能原型</span>
+          <span>面向 DSH / Claude / Codex / Cursor / ChatGPT / Dify 等 54 宿主</span>
+        </div>
+        <select id="ws-template" class="sr-only" aria-label="技能模板">
+          <option value="workflow-skill">workflow-skill</option>
+          <option value="tool-skill">tool-skill</option>
+          <option value="guardrail-skill">guardrail-skill</option>
+          <option value="gpt-instruction">gpt-instruction</option>
+        </select>
+        <div id="ws-tpl-cards" class="tpl-grid">
+          <button type="button" class="tpl-card active" data-tpl="workflow-skill">
+            <span class="tpl-title">Workflow · 流程型</span>
+            <span class="tpl-desc">多步门禁流程与结构化交付 · DSH / Claude / Codex</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="tool-skill">
+            <span class="tpl-title">Tool-Backed · 脚本工具型</span>
+            <span class="tpl-desc">SKILL.md + scripts/ + 离线测试 · Agent Skills 整目录</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="guardrail-skill">
+            <span class="tpl-title">Guardrail · 门禁审计型</span>
+            <span class="tpl-desc">强约束与红旗拒绝闸 · Cursor / Copilot / Coding Agent</span>
+          </button>
+          <button type="button" class="tpl-card" data-tpl="gpt-instruction">
+            <span class="tpl-title">Chat / GPT · 精简指令型</span>
+            <span class="tpl-desc">1500 字高密度双语 · ChatGPT / DeepSeek / 豆包 / Kimi</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane-section">
+        <div class="section-label">
+          <span>2 · 元信息与一句话定义</span>
+          <span id="ws-slug-preview">slug: my-ai-skill</span>
+        </div>
+        <div class="surface-card">
+          <div class="field-row">
+            <input id="ws-name" class="studio-input" type="text" placeholder="技能名称（如 drink-water-reminder）" style="flex:1">
+            <input id="ws-license" class="studio-input" type="text" value="MIT" placeholder="SPDX" style="width:96px">
+          </div>
+          <div class="field-row">
+            <input id="ws-goal" class="studio-input" type="text" placeholder="一句话说明技能目标与触发时机…" style="flex:1">
+            <button id="ws-generate" class="btn-primary" type="button">生成草稿</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-section">
+        <div class="section-label">
+          <span>3 · SKILL.md 源码</span>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;cursor:pointer">
+            <input id="ws-strict" type="checkbox" checked> 严格模式（零 warning 放行）
+          </label>
+        </div>
+        <textarea id="ws-editor" class="code-editor" spellcheck="false" placeholder="点「生成草稿」快速起手，或直接粘贴已有 SKILL.md 进行多宿主适配校验…"></textarea>
+        <div class="meter-strip">
+          <span>DSH 描述预算</span>
+          <span class="meter-bar"><i id="ws-desc-bar" style="width:0%"></i></span>
+          <span id="ws-desc-count">0 / 500 chars</span>
+          <span>·</span>
+          <span id="ws-total-count">0 chars</span>
+        </div>
+        <div class="field-row" style="margin-top:10px">
+          <button id="ws-check" class="btn-ghost" type="button">结构化校验</button>
+          <button id="ws-sandbox" class="btn-ghost" type="button">七步干运行沙箱</button>
+          <button id="ws-copy-fix" class="btn-ghost" type="button" disabled>复制 AI 修复包</button>
+          <button id="ws-download-skill" class="btn-ghost" type="button">下载 SKILL.md</button>
+        </div>
+        <div id="ws-status" style="margin-top:8px;font-size:11.5px;color:var(--ink-dim)"></div>
+      </div>
+    </section>
+
+    <!-- 右栏：实时多宿主兼容雷达 + 三页签检视器 -->
+    <section class="studio-pane right">
+      <div class="pane-section">
+        <div class="section-label">
+          <span>实时多宿主兼容雷达（点击切换编译目标）</span>
+          <span>A / B / C / D 四类实时预估</span>
+        </div>
+        <div id="ws-radar" class="radar-grid"></div>
+      </div>
+
+      <div class="pane-section">
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="pack">54 宿主编译预览</button>
+          <button type="button" class="tab-btn" data-tab="check">结构化诊断</button>
+          <button type="button" class="tab-btn" data-tab="sandbox">七步试运行流水线</button>
+        </div>
+
+        <div id="tab-pack" class="tab-panel active">
+          <div class="surface-card">
+            <div class="field-row">
+              <select id="ws-target-host" class="studio-input" style="flex:1"></select>
+              <button id="ws-pack" class="btn-primary" type="button">编译预览</button>
+              <button id="ws-download-packed" class="btn-ghost" type="button" disabled>下载产物</button>
+            </div>
+            <div id="ws-pack-output" style="margin-top:10px">
+              <p class="empty" style="padding:12px 0;margin:0">选择任意目标宿主后点击「编译预览」，查看对应格式的落位路径、字节数与 SHA-256。</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-check" class="tab-panel">
+          <div id="ws-check-output" class="surface-card">
+            <p class="empty" style="padding:12px 0;margin:0">点击左侧「结构化校验」检查 frontmatter、DSH 500 字上限、相对链接、密钥泄漏与 Prompt 注入红旗。</p>
+          </div>
+        </div>
+
+        <div id="tab-sandbox" class="tab-panel">
+          <div id="ws-sandbox-output" class="surface-card">
+            <p class="empty" style="padding:12px 0;margin:0">点击左侧「七步干运行沙箱」在隔离环境中跑完环境/布局/预算/安全/试编译/完整性/脚本语法七道门禁。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/hosts.js"></script>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
