@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reuse-before-build · 产物对比</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <h1>产物对比</h1>
+    <span class="hint">同一份规则，两个宿主，只有包装不同</span>
+    <a class="topnav" href="index.html">← 返回选型</a>
+  </header>
+
+  <main class="compare-page">
+
+    <div class="compare-pickers">
+      <label class="picker">
+        <span class="path-os">左</span>
+        <select id="select-left" class="search"></select>
+      </label>
+      <label class="picker">
+        <span class="path-os">右</span>
+        <select id="select-right" class="search"></select>
+      </label>
+      <span id="diff-summary" class="tag"></span>
+    </div>
+
+    <div class="compare-grid">
+
+      <section class="compare-col">
+        <div id="head-left" class="compare-head"></div>
+        <div id="body-left" class="card compare-body"></div>
+      </section>
+
+      <section class="compare-col">
+        <div id="head-right" class="compare-head"></div>
+        <div id="body-right" class="card compare-body"></div>
+      </section>
+
+    </div>
+
+    <p class="compare-note">
+      差异行已高亮。规则正文（六条铁律）在两个产物中必须逐字相同，
+      不同的只能是 frontmatter、路径和包装格式。
+    </p>
+
+  </main>
+</div>
+
+<script src="assets/hosts.js"></script>
+<script src="assets/compare.js"></script>
+</body>
+</html>

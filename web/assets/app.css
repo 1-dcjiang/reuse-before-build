@@ -10,6 +10,8 @@
   --accent: #4c9aff;
   --warn: #ff6b6b;
   --ok: #3ecf8e;
+  --warn-bg: rgba(255, 107, 107, .14);
+  --diff-bg: rgba(255, 211, 107, .13);
 }
 
 html, body {
@@ -22,6 +24,7 @@ html, body {
 
 .wrap { display: flex; flex-direction: column; min-height: 100vh; }
 
+/* ── 顶栏 ── */
 .topbar {
   padding: 14px 18px;
   border-bottom: 1px solid var(--line);
@@ -33,6 +36,15 @@ html, body {
 .topbar h1 { font-size: 16px; margin: 0; font-weight: 600; }
 .topbar .hint { color: var(--muted); font-size: 12px; }
 
+.topnav {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.topnav:hover { text-decoration: underline; }
+
+/* ── 选型页布局 ── */
 .layout {
   flex: 1;
   display: grid;
@@ -90,6 +102,7 @@ html, body {
   padding: 12px 14px;
 }
 
+/* ── 装法块 ── */
 .path-row {
   display: flex;
   align-items: center;
@@ -109,6 +122,7 @@ html, body {
   word-break: break-all;
   min-width: 180px;
 }
+
 .btn {
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -123,6 +137,7 @@ html, body {
 .btn:active { background: var(--accent); color: #fff; }
 .btn.copied { border-color: var(--ok); color: var(--ok); }
 
+/* ── 代码预览块 ── */
 pre.code {
   margin: 0;
   background: #0b0d11;
@@ -135,11 +150,17 @@ pre.code {
   line-height: 1.7;
   -webkit-overflow-scrolling: touch;
 }
+
+/* 整行至少铺满内容区；有超长行时按内容延展 */
 pre.code .ln {
   display: flex;
   white-space: pre;
   padding: 0 12px;
+  min-width: 100%;
+  width: max-content;
 }
+
+/* 行号列 */
 pre.code .no {
   display: inline-block;
   width: 34px;
@@ -149,12 +170,34 @@ pre.code .no {
   margin-right: 10px;
   user-select: none;
 }
-pre.code .ln.over { background: rgba(255, 107, 107, .14); }
+
+/* 文字列吃掉剩余宽度 */
+pre.code .ln > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 超预算红底 */
+pre.code .ln.over { background: var(--warn-bg); }
 pre.code .ln.over .no { color: var(--warn); }
 
+/* 对比页差异黄底 */
+pre.code .ln.diff { background: var(--diff-bg); }
+pre.code .ln.diff .no { color: #ffd36b; }
+
+/* 规则正文行：左侧竖条标出「必须相同」 */
+pre.code .ln.rule {
+  border-left: 2px solid rgba(62, 207, 142, .35);
+  margin-left: 12px;
+  padding-left: 4px;
+}
+pre.code .ln.rule.diff { border-left-color: var(--warn); }
+
+/* ── 裁剪说明 ── */
 details.trimmed { margin-top: 10px; font-size: 12px; color: var(--muted); }
 details.trimmed summary { cursor: pointer; }
 
+/* ── 自检块 ── */
 .verify-row {
   display: flex;
   align-items: center;
@@ -190,9 +233,62 @@ details.trimmed summary { cursor: pointer; }
 
 .empty { color: var(--muted); font-size: 13px; padding: 24px 0; }
 
+/* ── 对比页 ── */
+.compare-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 32px;
+}
+
+.compare-pickers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.compare-pickers .picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+}
+.compare-pickers select { flex: 1; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.compare-col { min-width: 0; }
+
+.compare-head {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.compare-head .verify-row { margin-bottom: 6px; }
+.compare-head .verify-row:last-child { margin-bottom: 0; }
+.compare-head > .tag { margin-bottom: 8px; }
+
+.compare-body { padding: 0; overflow: hidden; }
+
+.compare-note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 /* ── 移动端 ── */
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
+
   .sidebar {
     border-right: none;
     border-bottom: 1px solid var(--line);
@@ -204,7 +300,14 @@ details.trimmed summary { cursor: pointer; }
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
+
   .panel { padding: 14px; }
+
+  .compare-page { padding: 14px 14px 28px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .compare-pickers .picker { min-width: 140px; }
+  .topbar .topnav { margin-left: 0; }
+
   pre.code { font-size: 11px; }
   .path-val { min-width: 140px; }
   .btn { min-height: 40px; padding: 9px 14px; }

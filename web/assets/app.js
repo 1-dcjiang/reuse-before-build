@@ -70,7 +70,7 @@
 
   /* ── 内容预览 ── */
   function renderContent(h) {
-    var lines = (PREVIEWS[h.slug] || ["（暂无预览）"]);
+    var lines = (PREVIEW_LINES[h.slug] || ["（暂无预览）"]);
     var limit = h.budget.limit;
     var count = 0;
 
