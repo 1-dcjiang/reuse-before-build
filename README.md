@@ -85,6 +85,7 @@ CHANGELOG.md                           version history
 - `web/index.html` — all 54 hosts: OS install paths, line-numbered preview, budget highlights, downloadable artifacts, real SHA-256 self-check, and quick C-class paste drawer.
 - `web/compare.html` — segment-aligned diff across hosts. A green banner means the rule body is verbatim-identical everywhere and only packaging differs; a red banner means a rule body was edited.
 - `web/evidence.html` — offline verification evidence board + optional local workbench when served via `python -m server.app`.
+- `web/workshop.html` — Universal AI Skill Workshop (one-sentence scaffold, strict multi-host check, 7-step dry-run sandbox, and 54-host packager for DSH, Claude Code, Codex, Cursor, ChatGPT/GPTs, Gemini, DeepSeek, Doubao, Dify, etc.).
 
 Open locally:
 

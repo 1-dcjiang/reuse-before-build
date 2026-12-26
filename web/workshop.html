@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reuse-before-build · 通用 AI 技能工坊</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <h1>通用 AI 技能工坊</h1>
+    <span class="hint">一句话建技能 → 严格校验 → 七步沙箱 → 一键编译 54 宿主（DSH / Claude / Codex / Cursor / GPTs）</span>
+    <span class="topnav" style="display:flex;gap:14px">
+      <a class="topnav" href="index.html">宿主选型</a>
+      <a class="topnav" href="compare.html">产物对比</a>
+      <a class="topnav" href="evidence.html">证据台</a>
+    </span>
+  </header>
+
+  <main class="compare-page">
+    <div class="block">
+      <h2>1. 选模板 & 一句话生成技能</h2>
+      <div class="card">
+        <div class="path-row">
+          <span class="path-os">模板</span>
+          <select id="ws-template" class="search" style="flex:1">
+            <option value="workflow-skill">Workflow Skill（流程型技能 · DSH / Claude / Codex）</option>
+            <option value="tool-skill">Tool-Backed Skill（脚本工具型 · DSH / Agent Skills）</option>
+            <option value="guardrail-skill">Guardrail Skill（门禁审计型 · Cursor / Copilot）</option>
+            <option value="gpt-instruction">Chat / GPT Custom Skill（1500 字聊天指令 · ChatGPT / DeepSeek / 豆包）</option>
+          </select>
+        </div>
+        <div class="path-row">
+          <span class="path-os">名称</span>
+          <input id="ws-name" class="search" type="text" placeholder="例如：drink-water-reminder" style="flex:1">
+          <span class="path-os">许可</span>
+          <input id="ws-license" class="search" type="text" value="MIT" style="width:120px">
+        </div>
+        <div class="path-row">
+          <span class="path-os">一句话</span>
+          <input id="ws-goal" class="search" type="text" placeholder="例如：每 30 分钟提醒喝水并记录今日饮水次数" style="flex:1">
+          <button id="ws-generate" class="btn" type="button">生成技能草稿</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>2. 编辑 SKILL.md · 严格校验 & 七步试运行沙箱</h2>
+      <div class="card">
+        <textarea id="ws-editor" class="search" rows="12" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;width:100%" placeholder="先点击「生成技能草稿」，或直接粘贴你的 SKILL.md 正文…"></textarea>
+        <div class="path-row" style="margin-top:10px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            <input id="ws-strict" type="checkbox" checked> 严格校验（零 warning 才放行）
+          </label>
+          <button id="ws-check" class="btn" type="button">结构化校验</button>
+          <button id="ws-sandbox" class="btn" type="button">七步试运行沙箱</button>
+          <button id="ws-copy-fix" class="btn" type="button" disabled>复制 AI 修复包</button>
+          <button id="ws-download-skill" class="btn" type="button">下载 SKILL.md</button>
+        </div>
+        <div id="ws-status" class="hint" style="margin-top:6px;font-size:12px;color:var(--muted)">
+          离线模式（file://）可直接生成、客户端校验与下载；通过 <code>python -m server.app</code> 访问时可一键调用后端七步沙箱与 54 宿主编译。
+        </div>
+        <div id="ws-check-output" style="margin-top:10px"></div>
+        <div id="ws-sandbox-output" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>3. 一键编译到目标 AI 宿主（DSH / Claude Code / Codex / Cursor / ChatGPT / Dify …）</h2>
+      <div class="card">
+        <div class="path-row">
+          <span class="path-os">目标宿主</span>
+          <select id="ws-target-host" class="search" style="flex:1"></select>
+          <button id="ws-pack" class="btn" type="button">编译预览</button>
+          <button id="ws-download-packed" class="btn" type="button" disabled>下载该宿主产物</button>
+        </div>
+        <div id="ws-pack-output" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/hosts.js"></script>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
