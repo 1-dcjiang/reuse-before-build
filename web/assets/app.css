@@ -120,8 +120,8 @@ html, body {
   cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
-.btn.copied { border-color: var(--ok); color: var(--ok); }
 .btn:active { background: var(--accent); color: #fff; }
+.btn.copied { border-color: var(--ok); color: var(--ok); }
 
 pre.code {
   margin: 0;
@@ -133,6 +133,7 @@ pre.code {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
   line-height: 1.7;
+  -webkit-overflow-scrolling: touch;
 }
 pre.code .ln {
   display: flex;
@@ -148,7 +149,7 @@ pre.code .no {
   margin-right: 10px;
   user-select: none;
 }
-pre.code .ln.over { background: rgba(255,107,107,.14); }
+pre.code .ln.over { background: rgba(255, 107, 107, .14); }
 pre.code .ln.over .no { color: var(--warn); }
 
 details.trimmed { margin-top: 10px; font-size: 12px; color: var(--muted); }
@@ -195,7 +196,13 @@ details.trimmed summary { cursor: pointer; }
   .sidebar {
     border-right: none;
     border-bottom: 1px solid var(--line);
-    max-height: 42vh;
+    max-height: none;
+    overflow-y: visible;
+  }
+  .host-list {
+    max-height: 40vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .panel { padding: 14px; }
   pre.code { font-size: 11px; }
