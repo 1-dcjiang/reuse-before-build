@@ -80,10 +80,11 @@ CHANGELOG.md                           version history
 
 ## Rule compare console
 
-`web/` is a static, zero-dependency page that renders the same core rule text across all five hosts, so the "rules identical, packaging differs" claim can be checked by eye instead of by reading five rule files side by side.
+`web/` is a static, zero-dependency site (`file://` and GitHub Pages ready, zero external CDN requests) backed by the compiled 54-host registry (`hosts.registry.json`):
 
-- `web/index.html` — one host at a time: install method, contents, self-check.
+- `web/index.html` — all 54 hosts: OS install paths, line-numbered preview, budget highlights, downloadable artifacts, real SHA-256 self-check, and quick C-class paste drawer.
 - `web/compare.html` — segment-aligned diff across hosts. A green banner means the rule body is verbatim-identical everywhere and only packaging differs; a red banner means a rule body was edited.
+- `web/evidence.html` — offline verification evidence board + optional local workbench when served via `python -m server.app`.
 
 Open locally:
 
@@ -92,9 +93,26 @@ open web/index.html        # macOS
 start web\index.html       # Windows
 ```
 
-**Note on `file://`:** mobile browsers block script loading from `file://`, so a phone opening a copied file renders styles but no host list. Serve over http(s) for mobile checks.
+## Compiler, local evidence workbench & MCP
 
-**Sample data only.** `web/fixtures/manifest.sample.json` is hand-written fixture data for the demo. It is not a real generated manifest, and nothing in `web/` reads from `dist/`. Real artifacts are produced by the pipeline, not by this page.
+Zero third-party runtime dependencies (pure Python standard library):
+
+```bash
+# 1. Compile all 54 hosts into dist/<slug>/ + dist/manifest.json (and verify invariants/budgets)
+python -m compiler.compile
+python -m compiler.compile --check
+
+# 2. Run the 3-round research + deep modifiability audit + local evidence server (127.0.0.1 only)
+python -m server.app                    # opens http://127.0.0.1:8787/evidence.html
+
+# 3. Expose 5 tools over stdio MCP (rbb_candidates, rbb_verdict, rbb_pack, rbb_check, rbb_audit)
+python -m mcp.server
+
+# 4. Run the full end-to-end verification gate
+python scripts/full_verify.py
+```
+
+**Note on `file://`:** mobile browsers block script loading from `file://`, so a phone opening a copied file renders styles but no host list. Serve over http(s) for mobile checks.
 
 ## Vendored release assets
 Each tag publishes a verifiable bundle for downstream vendors:
