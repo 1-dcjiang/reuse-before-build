@@ -153,7 +153,7 @@ python scripts/verify_localized.py <localized-copy>
 ```
 
 `PASS` means the block is intact — either verbatim (hash matches, so any edit is caught) or, for a
-translated copy carrying a `RBB:INVARIANTS:LANG:` marker, that the block still holds exactly 1..5
+translated copy carrying a `RBB:INVARIANTS:LANG:` marker, that the block still holds exactly 1..6
 numbered rules (only column-0 numbering counts, so indented sub-items don't confuse it), each rule's
 anchor survives, all nine skill-level anchors survive, and the copy ends with the
 `localized: host=… | kept=… | changed=… | unsupported=…` line (tolerating up to 8 trailing non-empty
@@ -207,7 +207,7 @@ Check the script without network:
 python -m unittest discover -s tests -v
 ```
 
-Current suite: **95 tests** (plus 26 subtests), all offline; `ruff check .` is green. For a GitHub Enterprise host, pass `--gh-host ghe.example.com` (or set `GH_HOST`); the same host is used for both the auth check and the search subprocess.
+Current suite: **105 tests** (plus 26 subtests), all offline; `ruff check .` is green. For a GitHub Enterprise host, pass `--gh-host ghe.example.com` (or set `GH_HOST`); the same host is used for both the auth check and the search subprocess.
 
 ## Three red lines
 
