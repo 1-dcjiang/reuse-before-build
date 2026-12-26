@@ -515,16 +515,20 @@ class TestCli(unittest.TestCase):
     def test_all_keywords_fail_returns_3(self):
         """gh 可用但检索全失败（限流/瞬时故障）时必须是 rc=3，不能是 0。
 
-        用打桩代替真联网：auth 通过、每个关键词都返回 ok=False。
+        用打桩代替真联网：gh 存在、auth 通过、每个关键词都返回 ok=False。
+        `which_path_only` 必须一起打桩，否则本机没装 gh 时会先撞上 rc=4 的
+        「未找到 gh CLI」闸门，用例变成环境依赖（与真实浏览器回归 #15 同因）。
         """
         import contextlib
         import io
 
         old_argv = sys.argv
         old_auth, old_scan = repo_scan.auth_ok, repo_scan.scan
+        old_which = repo_scan.which_path_only
         try:
             repo_scan.auth_ok = lambda *args, **kwargs: (True, "")
             repo_scan.scan = lambda kw, s, u, lim, **kwargs: ([], False)
+            repo_scan.which_path_only = lambda name: "gh"
             sys.argv = [SCRIPT, "obsidian sync plugin"]
             err, out = io.StringIO(), io.StringIO()
             with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
@@ -532,6 +536,7 @@ class TestCli(unittest.TestCase):
         finally:
             sys.argv = old_argv
             repo_scan.auth_ok, repo_scan.scan = old_auth, old_scan
+            repo_scan.which_path_only = old_which
         self.assertEqual(code, 3)
         self.assertIn("检索失败 ≠ 没有同类项目", err.getvalue())
 
