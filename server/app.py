@@ -24,6 +24,7 @@ import json
 import mimetypes
 import os
 import sys
+import tempfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -58,6 +59,11 @@ from server.scoring import (
     extract_verdict_from_markdown,
     score_candidate,
 )
+from workshop.checker import check_skill
+from workshop.packager import compile_generic_skill
+from workshop.sandbox import run_sandbox
+from workshop.scaffold import render_skill_files
+from workshop.templates import list_templates
 
 WEB_DIR = ROOT / "web"
 MAX_BODY_BYTES = 1_048_576
@@ -276,6 +282,72 @@ class EvidenceService:
             report["gate"] = "red"
         return report
 
+    def workshop_templates(self) -> dict[str, Any]:
+        return {"templates": list_templates()}
+
+    def workshop_scaffold(
+        self,
+        *,
+        name: str,
+        goal: str,
+        template: str = "workflow-skill",
+        license_spdx: str = "MIT",
+    ) -> dict[str, Any]:
+        slug, files = render_skill_files(
+            name=name,
+            goal=goal,
+            template_id=template,
+            license_spdx=license_spdx,
+        )
+        return {"slug": slug, "files": files}
+
+    def _run_with_skill_target(self, path: str, skill_md: str, fn):
+        if path.strip():
+            return fn(Path(path.strip()))
+        if not skill_md.strip():
+            msg = "Provide either `path` (skill directory) or `skill_md` (SKILL.md content)"
+            raise ValueError(msg)
+        with tempfile.TemporaryDirectory(prefix="rbb_ws_api_") as tmp:
+            root_dir = Path(tmp)
+            (root_dir / "SKILL.md").write_text(skill_md, encoding="utf-8", newline="\n")
+            return fn(root_dir)
+
+    def workshop_check(self, *, path: str = "", skill_md: str = "", strict: bool = False) -> dict[str, Any]:
+        return self._run_with_skill_target(path, skill_md, lambda p: check_skill(p, strict=strict))
+
+    def workshop_sandbox(
+        self,
+        *,
+        path: str = "",
+        skill_md: str = "",
+        strict: bool = False,
+        hosts: list[str] | None = None,
+    ) -> dict[str, Any]:
+        return self._run_with_skill_target(
+            path,
+            skill_md,
+            lambda p: run_sandbox(p, strict=strict, hosts=hosts),
+        )
+
+    def workshop_pack(
+        self,
+        *,
+        path: str = "",
+        skill_md: str = "",
+        hosts: list[str] | None = None,
+    ) -> dict[str, Any]:
+        def _do(p: Path) -> dict[str, Any]:
+            compiled = compile_generic_skill(p, hosts=hosts, root=self.root)
+            return {
+                "manifest": compiled["manifest"],
+                "files": {
+                    k: v.decode("utf-8", errors="replace")
+                    for k, v in compiled["files"].items()
+                },
+            }
+
+        return self._run_with_skill_target(path, skill_md, _do)
+
 
 class EvidenceHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
@@ -349,6 +421,9 @@ class EvidenceRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self._send_json(HTTPStatus.OK, {"ok": True})
             return
+        if path == "/api/workshop/templates":
+            self._send_json(HTTPStatus.OK, self.server.service.workshop_templates())
+            return
         if path.startswith("/api/pack/"):
             slug = path[len("/api/pack/") :].strip("/")
             pack = self.server.service.pack(slug)
@@ -414,6 +489,34 @@ class EvidenceRequestHandler(BaseHTTPRequestHandler):
                     path=str(body.get("path") or ""),
                     readme=str(body.get("readme") or ""),
                     need=str(body.get("need") or ""),
+                )
+            elif path == "/api/workshop/scaffold":
+                out = svc.workshop_scaffold(
+                    name=str(body.get("name") or ""),
+                    goal=str(body.get("goal") or ""),
+                    template=str(body.get("template") or "workflow-skill"),
+                    license_spdx=str(body.get("license") or "MIT"),
+                )
+            elif path == "/api/workshop/check":
+                out = svc.workshop_check(
+                    path=str(body.get("path") or ""),
+                    skill_md=str(body.get("skill_md") or ""),
+                    strict=bool(body.get("strict", False)),
+                )
+            elif path == "/api/workshop/sandbox":
+                hosts_arg = body.get("hosts")
+                out = svc.workshop_sandbox(
+                    path=str(body.get("path") or ""),
+                    skill_md=str(body.get("skill_md") or ""),
+                    strict=bool(body.get("strict", False)),
+                    hosts=hosts_arg if isinstance(hosts_arg, list) else None,
+                )
+            elif path == "/api/workshop/pack":
+                hosts_arg = body.get("hosts")
+                out = svc.workshop_pack(
+                    path=str(body.get("path") or ""),
+                    skill_md=str(body.get("skill_md") or ""),
+                    hosts=hosts_arg if isinstance(hosts_arg, list) else None,
                 )
             else:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown endpoint: {path}"})

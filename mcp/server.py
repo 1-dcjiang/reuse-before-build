@@ -91,6 +91,43 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "rbb_workshop_check",
+        "description": "Run structured multi-host AI skill verification (DSH/Claude/Cursor/ChatGPT budgets, strict mode, and AI-fix brief) on any skill directory or SKILL.md.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Local skill directory or SKILL.md path"},
+                "skill_md": {"type": "string", "description": "Inline SKILL.md text if no local path is provided"},
+                "strict": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "rbb_workshop_sandbox",
+        "description": "Run the 7-step dry-run verification sandbox for any AI skill across DSH, Claude Code, Codex, Cursor, ChatGPT, and Dify.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Local skill directory or SKILL.md path"},
+                "skill_md": {"type": "string", "description": "Inline SKILL.md text"},
+                "strict": {"type": "boolean", "default": False},
+                "hosts": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "name": "rbb_workshop_pack",
+        "description": "Compile any custom AI skill to one or more of the 54 registered AI host formats (DSH, Claude Code, Codex, Cursor, ChatGPT, Gemini, DeepSeek, Doubao, Dify, etc.).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Local skill directory or SKILL.md path"},
+                "skill_md": {"type": "string", "description": "Inline SKILL.md text"},
+                "hosts": {"type": "array", "items": {"type": "string"}, "description": "Target host slugs (omit for all 54 hosts)"},
+            },
+        },
+    },
 ]
 
 
@@ -155,6 +192,30 @@ class RbbMcpServer:
                 path=str(arguments.get("path") or ""),
                 readme=str(arguments.get("readme") or ""),
                 need=str(arguments.get("need") or ""),
+            )
+
+        if name == "rbb_workshop_check":
+            return self.service.workshop_check(
+                path=str(arguments.get("path") or ""),
+                skill_md=str(arguments.get("skill_md") or ""),
+                strict=bool(arguments.get("strict", False)),
+            )
+
+        if name == "rbb_workshop_sandbox":
+            hosts_arg = arguments.get("hosts")
+            return self.service.workshop_sandbox(
+                path=str(arguments.get("path") or ""),
+                skill_md=str(arguments.get("skill_md") or ""),
+                strict=bool(arguments.get("strict", False)),
+                hosts=hosts_arg if isinstance(hosts_arg, list) else None,
+            )
+
+        if name == "rbb_workshop_pack":
+            hosts_arg = arguments.get("hosts")
+            return self.service.workshop_pack(
+                path=str(arguments.get("path") or ""),
+                skill_md=str(arguments.get("skill_md") or ""),
+                hosts=hosts_arg if isinstance(hosts_arg, list) else None,
             )
 
         msg = f"Unknown tool: {name}"
