@@ -70,7 +70,11 @@ class TestEvidenceHTTPServer(unittest.TestCase):
         self.svc = EvidenceService(
             gh_search=fake_gh_search,
             gh_repo=fake_gh_repo,
+            gh_issues=lambda *a, **kw: ([], None),
             npm_search=fake_npm,
+            crates_search=lambda *a, **kw: ([], None),
+            pypi_lookup=lambda *a, **kw: (None, None),
+            hn_search=lambda *a, **kw: ([], None),
         )
         self.httpd = EvidenceHTTPServer(("127.0.0.1", 0), self.svc)
         port = self.httpd.server_address[1]

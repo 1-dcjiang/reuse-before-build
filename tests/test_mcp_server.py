@@ -36,7 +36,11 @@ class TestMcpServer(unittest.TestCase):
             EvidenceService(
                 root=ROOT,
                 gh_search=fake_gh_search,
+                gh_issues=lambda *a, **kw: ([], None),
                 npm_search=fake_npm,
+                crates_search=lambda *a, **kw: ([], None),
+                pypi_lookup=lambda *a, **kw: (None, None),
+                hn_search=lambda *a, **kw: ([], None),
             )
         )
 

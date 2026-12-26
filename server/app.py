@@ -42,8 +42,9 @@ from compiler.compile import compile_all
 from compiler.renderers.cursor_mdc import validate_mdc_frontmatter
 from compiler.renderers.skill_dir import validate_skill_frontmatter
 from server.cache import DiskCache
-from server.providers.github import build_queries, fetch_repository, search_repositories
-from server.providers.packages import search_npm
+from server.providers.github import fetch_repository, search_issues, search_repositories
+from server.providers.packages import lookup_pypi, search_crates, search_npm
+from server.research import run_three_round_research, search_hacker_news
 from server.scoring import (
     build_verdict_record,
     check_verdict_staleness,
@@ -140,43 +141,35 @@ class EvidenceService:
         cache: DiskCache | None = None,
         gh_search=search_repositories,
         gh_repo=fetch_repository,
+        gh_issues=search_issues,
         npm_search=search_npm,
+        crates_search=search_crates,
+        pypi_lookup=lookup_pypi,
+        hn_search=search_hacker_news,
     ) -> None:
         self.root = root
         self.cache = cache if cache is not None else DiskCache()
         self._gh_search = gh_search
         self._gh_repo = gh_repo
+        self._gh_issues = gh_issues
         self._npm_search = npm_search
+        self._crates_search = crates_search
+        self._pypi_lookup = pypi_lookup
+        self._hn_search = hn_search
 
     def discover(self, need: str, lang: str = "", limit: int = 6) -> dict[str, Any]:
-        cleaned = need.strip()
-        if not cleaned:
-            msg = "Field `need` must be a non-empty string"
-            raise ValueError(msg)
-        cap = max(1, min(10, int(limit)))
-        queries = build_queries(cleaned, lang=lang)
-        merged: dict[str, dict[str, Any]] = {}
-        warnings: list[str] = []
-
-        for q in queries:
-            rows, err = self._gh_search(q, limit=cap, cache=self.cache)
-            if err:
-                warnings.append(f"github({q}): {err}")
-            for row in rows:
-                key = row["repo"].lower()
-                if key not in merged:
-                    merged[key] = score_candidate(row, need=cleaned)
-
-        candidates = list(merged.values())[:cap]
-        packages, pkg_err = self._npm_search(cleaned, limit=min(4, cap), cache=self.cache)
-        if pkg_err:
-            warnings.append(f"npm: {pkg_err}")
-        return {
-            "queries": queries,
-            "candidates": candidates,
-            "packages": packages,
-            "warnings": warnings,
-        }
+        return run_three_round_research(
+            need,
+            lang=lang,
+            limit=limit,
+            cache=self.cache,
+            gh_search=self._gh_search,
+            gh_issues=self._gh_issues,
+            npm_search=self._npm_search,
+            crates_search=self._crates_search,
+            pypi_lookup=self._pypi_lookup,
+            hn_search=self._hn_search,
+        )
 
     def score(self, repo: str, need: str = "") -> dict[str, Any]:
         raw, err = self._gh_repo(repo, cache=self.cache)
@@ -340,7 +333,7 @@ class EvidenceRequestHandler(BaseHTTPRequestHandler):
             return
         svc = self.server.service
         try:
-            if path == "/api/discover":
+            if path in {"/api/discover", "/api/research"}:
                 out = svc.discover(
                     str(body.get("need") or ""),
                     lang=str(body.get("lang") or ""),
