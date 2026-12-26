@@ -55,7 +55,7 @@ class TestMcpServer(unittest.TestCase):
         listed = self.server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         assert listed is not None
         names = [t["name"] for t in listed["result"]["tools"]]
-        self.assertEqual(names, ["rbb_candidates", "rbb_verdict", "rbb_pack", "rbb_check"])
+        self.assertEqual(names, ["rbb_candidates", "rbb_verdict", "rbb_pack", "rbb_check", "rbb_audit"])
 
     def test_all_four_tools_via_jsonrpc(self):
         # 1. rbb_candidates
@@ -145,7 +145,7 @@ class TestMcpServer(unittest.TestCase):
         lines = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
         self.assertEqual(len(lines), 3)
         self.assertEqual(lines[0]["id"], 1)
-        self.assertEqual(len(lines[1]["result"]["tools"]), 4)
+        self.assertEqual(len(lines[1]["result"]["tools"]), 5)
         self.assertEqual(lines[2]["result"]["structuredContent"]["target"], "AGENTS.md")
 
 

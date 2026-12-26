@@ -41,8 +41,14 @@ from compiler.canonical import (
 from compiler.compile import compile_all
 from compiler.renderers.cursor_mdc import validate_mdc_frontmatter
 from compiler.renderers.skill_dir import validate_skill_frontmatter
+from server.audit import audit_local_repo, scan_untrusted_red_flags
 from server.cache import DiskCache
-from server.providers.github import fetch_repository, search_issues, search_repositories
+from server.providers.github import (
+    fetch_repository,
+    fetch_repository_deep,
+    search_issues,
+    search_repositories,
+)
 from server.providers.packages import lookup_pypi, search_crates, search_npm
 from server.research import run_three_round_research, search_hacker_news
 from server.scoring import (
@@ -141,6 +147,7 @@ class EvidenceService:
         cache: DiskCache | None = None,
         gh_search=search_repositories,
         gh_repo=fetch_repository,
+        gh_repo_deep=fetch_repository_deep,
         gh_issues=search_issues,
         npm_search=search_npm,
         crates_search=search_crates,
@@ -151,6 +158,7 @@ class EvidenceService:
         self.cache = cache if cache is not None else DiskCache()
         self._gh_search = gh_search
         self._gh_repo = gh_repo
+        self._gh_repo_deep = gh_repo_deep
         self._gh_issues = gh_issues
         self._npm_search = npm_search
         self._crates_search = crates_search
@@ -222,6 +230,51 @@ class EvidenceService:
             except ValueError:
                 continue
         return check_verdict_staleness(record, fresh)
+
+    def audit(
+        self,
+        *,
+        repo: str = "",
+        path: str = "",
+        readme: str = "",
+        need: str = "",
+    ) -> dict[str, Any]:
+        """Run deep remote inspection and/or local 7-point modifiability audit + red-flag scan."""
+        if not any((repo.strip(), path.strip(), readme.strip())):
+            msg = "Provide at least one of `repo`, `path`, or `readme`"
+            raise ValueError(msg)
+
+        report: dict[str, Any] = {"red_flags": [], "gate": "unavailable"}
+        if readme.strip():
+            report["red_flags"].extend(scan_untrusted_red_flags(readme, source="provided_readme"))
+
+        if repo.strip():
+            deep, err = self._gh_repo_deep(repo.strip(), cache=self.cache)
+            readme_flags = scan_untrusted_red_flags(str(deep.get("readme_text") or ""), source=f"{repo}/README")
+            report["red_flags"].extend(readme_flags)
+            gate_override = "red" if any(f["severity"] == "red" for f in readme_flags) else None
+            scored = score_candidate(deep, need=need, gate_override=gate_override)
+            report["remote"] = {
+                "repo": scored["repo"],
+                "releases_count": deep.get("releases_count", "unavailable"),
+                "latest_release": deep.get("latest_release", "unavailable"),
+                "recent_merged_prs": deep.get("recent_merged_prs", "unavailable"),
+                "ci_status": deep.get("ci_status", "unavailable"),
+                "root_entries": deep.get("root_entries", []),
+                "candidate": scored,
+                "warning": err,
+            }
+            report["gate"] = scored["gate"]
+
+        if path.strip():
+            local = audit_local_repo(path.strip())
+            report["local"] = local
+            report["red_flags"].extend(local["red_flags"])
+            report["gate"] = local["gate"]
+
+        if any(f["severity"] == "red" for f in report["red_flags"]):
+            report["gate"] = "red"
+        return report
 
 
 class EvidenceHTTPServer(ThreadingHTTPServer):
@@ -355,6 +408,13 @@ class EvidenceRequestHandler(BaseHTTPRequestHandler):
                 out = svc.verify(str(body.get("slug") or ""), str(body.get("text") or ""))
             elif path == "/api/recheck":
                 out = svc.recheck(body)
+            elif path == "/api/audit":
+                out = svc.audit(
+                    repo=str(body.get("repo") or ""),
+                    path=str(body.get("path") or ""),
+                    readme=str(body.get("readme") or ""),
+                    need=str(body.get("need") or ""),
+                )
             else:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"unknown endpoint: {path}"})
                 return

@@ -7,6 +7,7 @@ Security rules (v1.3.0 §8):
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -231,3 +232,74 @@ def search_issues(
     if cache is not None:
         cache.set("gh_issues", cache_key, items)
     return items, None
+
+
+def fetch_repository_deep(
+    repo: str,
+    *,
+    cache: DiskCache | None = None,
+    fetcher=_http_get_json,
+) -> tuple[dict[str, Any], str | None]:
+    """Deep inspection: base metadata + releases + merged PRs + CI runs + root seams + README text."""
+    base, err = fetch_repository(repo, cache=cache, fetcher=fetcher)
+    cleaned = repo.strip()
+    if err:
+        return {
+            **base,
+            "releases_count": "unavailable",
+            "latest_release": "unavailable",
+            "recent_merged_prs": "unavailable",
+            "ci_status": "unavailable",
+            "root_entries": [],
+            "readme_excerpt": "",
+        }, err
+
+    releases, _ = fetcher(f"{API_BASE}/repos/{cleaned}/releases?per_page=3")
+    rel_count: int | str = len(releases) if isinstance(releases, list) else "unavailable"
+    latest_rel = (
+        releases[0].get("tag_name", "unavailable")
+        if isinstance(releases, list) and releases and isinstance(releases[0], dict)
+        else "none"
+    )
+
+    pulls, _ = fetcher(f"{API_BASE}/repos/{cleaned}/pulls?state=closed&sort=updated&direction=desc&per_page=5")
+    merged_prs: int | str = (
+        sum(1 for p in pulls if isinstance(p, dict) and p.get("merged_at"))
+        if isinstance(pulls, list)
+        else "unavailable"
+    )
+
+    runs, _ = fetcher(f"{API_BASE}/repos/{cleaned}/actions/runs?per_page=5")
+    ci_status = "unavailable"
+    if isinstance(runs, dict) and isinstance(runs.get("workflow_runs"), list):
+        wruns = runs["workflow_runs"]
+        if not wruns:
+            ci_status = "none"
+        else:
+            latest = wruns[0]
+            ci_status = str(latest.get("conclusion") or latest.get("status") or "unknown")
+
+    contents, _ = fetcher(f"{API_BASE}/repos/{cleaned}/contents")
+    root_entries = (
+        sorted(str(item.get("name", "")) for item in contents if isinstance(item, dict) and item.get("name"))
+        if isinstance(contents, list)
+        else []
+    )
+
+    readme_data, _ = fetcher(f"{API_BASE}/repos/{cleaned}/readme")
+    readme_text = ""
+    if isinstance(readme_data, dict) and isinstance(readme_data.get("content"), str):
+        try:
+            readme_text = base64.b64decode(readme_data["content"]).decode("utf-8", errors="replace")
+        except ValueError:
+            readme_text = ""
+
+    return {
+        **base,
+        "releases_count": rel_count,
+        "latest_release": latest_rel,
+        "recent_merged_prs": merged_prs,
+        "ci_status": ci_status,
+        "root_entries": root_entries,
+        "readme_text": readme_text,
+    }, None
