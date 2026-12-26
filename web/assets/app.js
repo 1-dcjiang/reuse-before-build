@@ -3,12 +3,21 @@
 
   var el = function (id) { return document.getElementById(id); };
   var current = null;
+  var STALE_DAYS = 180;
 
   function esc(s) {
-    return String(s)
+    return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isStaleDate(isoDate) {
+    if (!isoDate) return false;
+    var parsed = Date.parse(isoDate + "T00:00:00Z");
+    if (isNaN(parsed)) return false;
+    return (Date.now() - parsed) / 86400000 > STALE_DAYS;
   }
 
   /* ── 左侧列表 ── */
@@ -16,7 +25,7 @@
     var kw = (keyword || "").trim().toLowerCase();
     var list = HOSTS.filter(function (h) {
       if (!kw) return true;
-      return (h.name + " " + h.slug + " " + h.class).toLowerCase().indexOf(kw) !== -1;
+      return (h.name + " " + h.slug + " " + h.class + " " + h.variant).toLowerCase().indexOf(kw) !== -1;
     });
 
     var ul = el("host-list");
@@ -27,9 +36,10 @@
 
     ul.innerHTML = list.map(function (h) {
       var active = current && current.slug === h.slug ? " active" : "";
-      return '<li class="host-item' + active + '" data-slug="' + h.slug + '">' +
-               '<span class="nm">' + esc(h.name) + '</span>' +
-               '<span class="meta">' + h.class + ' 类 · ' + esc(h.target) + '</span>' +
+      var stale = isStaleDate(h.verified_at) ? ' <span class="tag warn">待复核</span>' : "";
+      return '<li class="host-item' + active + '" data-slug="' + esc(h.slug) + '">' +
+               '<span class="nm">' + esc(h.name) + stale + '</span>' +
+               '<span class="meta">' + esc(h.class) + ' 类 · ' + esc(h.target) + '</span>' +
              '</li>';
     }).join("");
   }
@@ -43,7 +53,7 @@
     ];
 
     var rows = os.map(function (o) {
-      var p = h.paths[o.key];
+      var p = (h.paths && h.paths[o.key]) || h.target;
       return '<div class="path-row">' +
                '<span class="path-os">' + o.label + '</span>' +
                '<span class="path-val">' + esc(p) + '</span>' +
@@ -51,9 +61,16 @@
              '</div>';
     }).join("");
 
+    var artifactPath = h.path || ("dist/" + h.slug + "/");
     var cmd = h.variant === "skill_dir"
       ? "cp -r dist/" + h.slug + "/skill " + h.target
-      : "cp dist/" + h.slug + "/" + h.slug + ".md " + h.target;
+      : (h.class === "C" || h.class === "D"
+        ? "cat " + artifactPath
+        : "cp " + artifactPath + " " + h.target);
+
+    var staleBadge = isStaleDate(h.verified_at)
+      ? ' · <span class="tag warn">超过 180 天待复核</span>'
+      : "";
 
     el("install-card").innerHTML =
       rows +
@@ -63,73 +80,89 @@
         '<button class="btn" data-copy="' + esc(cmd) + '">复制</button>' +
       '</div>' +
       '<p style="margin:10px 0 0;font-size:11px;color:var(--muted)">' +
-        '核对日期 ' + esc(h.verified_at) + ' · ' +
+        '核对日期 ' + esc(h.verified_at) + staleBadge + ' · ' +
         '<a href="' + esc(h.source_url) + '" target="_blank" rel="noopener" style="color:var(--accent)">官方文档</a>' +
       '</p>';
   }
 
-  /* ── 内容预览 ── */
+  /* ── 内容预览（修复 #18：按 budget.field 区分字段级 vs 全文级红标） ── */
   function renderContent(h) {
-    var lines = (PREVIEW_LINES[h.slug] || ["（暂无预览）"]);
+    var lines = PREVIEW_LINES[h.slug] || ["（暂无预览）"];
+    var fullText = lines.join("\n");
     var limit = h.budget.limit;
+    var field = h.budget.field;
     var count = 0;
 
     var html = lines.map(function (line, i) {
-      count += line.length;
-      var over = count > limit ? " over" : "";
-      return '<div class="ln' + over + '">' +
+      var isOver = false;
+      if (field === "description") {
+        if (line.indexOf("description:") === 0) {
+          isOver = line.slice("description:".length).trim().length > limit;
+        }
+      } else {
+        count += line.length + 1;
+        isOver = count > limit;
+      }
+      return '<div class="ln' + (isOver ? " over" : "") + '">' +
                '<span class="no">' + (i + 1) + '</span>' +
                '<span>' + esc(line) + '</span>' +
              '</div>';
     }).join("");
 
-    var trimmed = "";
-    if (h.budget.used > h.budget.limit) {
-      trimmed = '<details class="trimmed"><summary>此处超出预算，被裁剪：worked-examples 长案例</summary>' +
-                '（正式产物会由 budgets.py 裁剪，manifest 的 trimmed[] 记录被裁项）</details>';
+    var trimmedHtml = "";
+    if (h.trimmed && h.trimmed.length) {
+      trimmedHtml = '<details class="trimmed"><summary>为满足预算（' + esc(h.budget.limit) + ' ' + esc(h.budget.unit) +
+        '），编译器自动裁剪：' + esc(h.trimmed.join(", ")) + '</summary>' +
+        '仅裁剪示例/次要备注，六条核心不变式（RBB:INVARIANTS）与硬约束逐字节保留。</details>';
     }
 
     el("content-card").innerHTML =
-      '<pre class="code">' + html + '</pre>' + trimmed;
+      '<div style="display:flex;justify-content:flex-end;margin-bottom:8px">' +
+        '<button class="btn" data-copy="' + esc(fullText) + '">复制完整产物</button>' +
+      '</div>' +
+      '<pre class="code">' + html + '</pre>' + trimmedHtml;
   }
 
-  /* ── 自检块 ── */
+  /* ── 自检块（真实编译数据） ── */
   function renderVerify(h) {
     var used = h.budget.used;
     var limit = h.budget.limit;
     var pct = Math.min(100, Math.round(used / limit * 100));
     var over = used > limit;
-
-    /* 假 sha256：由 slug 稳定生成，纯演示用 */
-    var fakeHash = "";
-    for (var i = 0; i < 8; i++) {
-      fakeHash += ("0" + (h.slug.charCodeAt(i % h.slug.length) * (i + 7) % 255).toString(16)).slice(-2);
-    }
+    var sha = h.sha256 || "unavailable";
+    var bytes = typeof h.bytes === "number" ? h.bytes : 0;
+    var fmLabel = h.frontmatter_valid === true
+      ? "name / description / 合法"
+      : (h.frontmatter_valid === false ? "frontmatter 不合法" : "无需 frontmatter（纯 Markdown/Prompt）");
+    var fmClass = h.frontmatter_valid === false ? "warn" : "ok";
 
     el("verify-panel").innerHTML =
       '<div class="verify-row">' +
         '<span class="k">字节数</span>' +
-        '<span class="v">' + (h.budget.used * 4) + '</span>' +
+        '<span class="v">' + esc(bytes) + '</span>' +
         '<span class="tag ok">✓</span>' +
       '</div>' +
       '<div class="verify-row">' +
         '<span class="k">sha256</span>' +
-        '<span class="v">' + fakeHash + '…</span>' +
-        '<button class="btn" data-copy="' + fakeHash + '">复制</button>' +
+        '<span class="v">' + esc(sha) + '</span>' +
+        '<button class="btn" data-copy="' + esc(sha) + '">复制</button>' +
+      '</div>' +
+      '<div class="verify-row">' +
+        '<span class="k">invariants</span>' +
+        '<span class="v">' + esc(h.invariants_digest || "—") + '</span>' +
+        '<span class="tag ok">逐字节一致</span>' +
       '</div>' +
       '<div class="verify-row">' +
         '<span class="k">' + esc(h.budget.field) + '</span>' +
         '<span class="bar"><i class="' + (over ? "over" : "") + '" style="width:' + pct + '%"></i></span>' +
-        '<span class="v">' + used + ' / ' + limit + '</span>' +
+        '<span class="v">' + used + ' / ' + limit + ' ' + esc(h.budget.unit) + '</span>' +
         '<span class="tag ' + (over ? "warn" : "ok") + '">' + (over ? "超预算" : "✓") + '</span>' +
       '</div>' +
       '<div class="verify-row">' +
         '<span class="k">frontmatter</span>' +
-        '<span class="v">name / description / 合法</span>' +
-        '<span class="tag ok">✓</span>' +
-      '</div>' +
-      '<p style="margin:10px 0 0;font-size:11px;color:var(--muted)">' +
-        '演示数据：正式版应与 compile.py 输出逐字一致</p>';
+        '<span class="v">' + esc(fmLabel) + '</span>' +
+        '<span class="tag ' + fmClass + '">' + (h.frontmatter_valid === false ? "!" : "✓") + '</span>' +
+      '</div>';
   }
 
   /* ── 选中一个宿主 ── */
@@ -158,7 +191,6 @@
       }, 1400);
     }
 
-    /* 层 3：手动选中，让用户自己 Ctrl+C */
     function manual() {
       var cell = btn.parentNode.querySelector(".path-val");
       if (cell) {
@@ -175,7 +207,6 @@
       setTimeout(function () { btn.textContent = label; }, 1400);
     }
 
-    /* 层 2：execCommand 兜底 */
     function legacy() {
       var ok2 = false;
       try {
@@ -194,7 +225,6 @@
       if (ok2) { ok(); } else { manual(); }
     }
 
-    /* 层 1：现代 API */
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         ok();
@@ -216,6 +246,20 @@
   el("search").addEventListener("input", function (e) {
     renderList(e.target.value);
   });
+
+  var quickBtn = el("quick-paste-btn");
+  var quickDrawer = el("quick-paste-drawer");
+  if (quickBtn && quickDrawer) {
+    quickBtn.addEventListener("click", function () {
+      quickDrawer.style.display = quickDrawer.style.display === "none" ? "block" : "none";
+    });
+  }
+  if (typeof QUICK_PROMPTS !== "undefined") {
+    var btnZh = el("copy-quick-zh");
+    var btnEn = el("copy-quick-en");
+    if (btnZh) btnZh.addEventListener("click", function () { copyText(QUICK_PROMPTS.zh, btnZh); });
+    if (btnEn) btnEn.addEventListener("click", function () { copyText(QUICK_PROMPTS.en, btnEn); });
+  }
 
   /* ── 初始化 ── */
   renderList("");

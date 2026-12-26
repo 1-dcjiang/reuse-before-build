@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reuse-before-build · 证据台</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <h1>证据台</h1>
+    <span class="hint">校验结果与可审计裁决单 · 离线可读</span>
+    <span class="topnav" style="display:flex;gap:14px">
+      <a class="topnav" href="index.html">← 宿主选型</a>
+      <a class="topnav" href="compare.html">产物对比</a>
+    </span>
+  </header>
+
+  <main class="compare-page">
+    <div id="sample-banner" class="card" style="display:none;border-color:#ffd36b;margin-bottom:14px">
+      <strong>演示数据 · 非实时校验结果</strong>（<code>sample: true</code>；运行 <code>python scripts/build_evidence.py</code> 生成真实校验数据）
+    </div>
+
+    <div class="block">
+      <h2>仓库版本与生成时间</h2>
+      <div class="card">
+        <div class="verify-row">
+          <span class="k">生成时间</span>
+          <span id="generated-at" class="v">—</span>
+        </div>
+        <div class="verify-row" style="margin-bottom:0">
+          <span class="k">仓库版本</span>
+          <span id="repo-version" class="v">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>离线契约与校验项</h2>
+      <div id="checks" style="display:grid;gap:12px"></div>
+    </div>
+
+    <div class="block">
+      <h2>提示词指纹表（全长 SHA-256）</h2>
+      <div class="card" style="overflow-x:auto">
+        <div id="prompts-table"></div>
+      </div>
+    </div>
+
+    <div id="workbench-section" class="block">
+      <h2>本机证据台（需启动 <code>python -m server.app</code>）</h2>
+      <div class="card">
+        <div class="path-row">
+          <input id="need-input" class="search" type="text" placeholder="输入需求（例如：video highlight clipper）" style="flex:1">
+          <button id="btn-discover" class="btn" type="button">检索并打分</button>
+          <button id="btn-export-md" class="btn" type="button" disabled>导出 verdict.md</button>
+        </div>
+        <div id="workbench-status" class="hint" style="margin:6px 0;font-size:12px;color:var(--muted)">
+          静态离线模式（file://）零网络请求；通过 <code>http://127.0.0.1:8787/evidence.html</code> 访问时可直接调用本机检索与裁决接口。
+        </div>
+        <div id="workbench-output"></div>
+        <details class="trimmed" style="margin-top:12px">
+          <summary>粘贴已有 verdict.md 回填复核过期状态</summary>
+          <textarea id="recheck-input" class="search" rows="5" style="margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="粘贴包含 RBB:VERDICT:JSON 块的 verdict.md"></textarea>
+          <div style="margin-top:8px">
+            <button id="btn-recheck" class="btn" type="button">回填复核</button>
+          </div>
+          <div id="recheck-output" style="margin-top:8px"></div>
+        </details>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/evidence.js"></script>
+<script src="assets/evidence-ui.js"></script>
+</body>
+</html>

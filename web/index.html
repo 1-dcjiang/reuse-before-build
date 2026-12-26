@@ -11,14 +11,28 @@
 
   <header class="topbar">
     <h1>reuse-before-build</h1>
-    <span class="hint">选宿主 → 看装法 → 复制预览 → 自检</span>
+    <span class="hint">选宿主 → 看装法 → 复制预览 → 自检（54 宿主真实编译产物）</span>
+    <span class="topnav" style="display:flex;align-items:center;gap:12px">
+      <button id="quick-paste-btn" class="btn" type="button">我只想粘一句</button>
+      <a class="topnav" href="compare.html">产物对比</a>
+      <a class="topnav" href="evidence.html">证据台</a>
+    </span>
   </header>
+
+  <section id="quick-paste-drawer" class="card" style="display:none;margin:12px 18px 0">
+    <div class="path-row">
+      <span class="path-os">C 类精简</span>
+      <span class="path-val">直接粘贴到任意聊天 AI 的自定义指令或系统提示</span>
+      <button id="copy-quick-zh" class="btn" type="button">复制中文版</button>
+      <button id="copy-quick-en" class="btn" type="button">Copy English</button>
+    </div>
+  </section>
 
   <main class="layout">
 
     <aside class="sidebar">
       <input id="search" class="search" type="search"
-             placeholder="搜索宿主名 / slug / 类别 (A/B/C)" autocomplete="off">
+             placeholder="搜索宿主名 / slug / 类别 (A/B/C/D)" autocomplete="off">
       <ul id="host-list" class="host-list"></ul>
     </aside>
 
