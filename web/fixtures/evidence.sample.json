@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-26T00:00:00Z",
+  "sample": true,
+  "generator": "hand-written sample（非生成器产出；静态哈希取自官方契约与指纹登记表，运行类数值为样例）",
+  "repo": {
+    "tag": "v1.2.16",
+    "commit": "096eca988d181925ca62c5a3342f0401028722ad",
+    "version": "1.2.16",
+    "version_consistency": {
+      "status": "pass",
+      "sources": { "skill": "1.2.16", "scripts": "1.2.16", "readme": "1.2.16", "changelog": "1.2.16" }
+    }
+  },
+  "checks": [
+    {
+      "id": "localized-canonical",
+      "label": "正典契约校验",
+      "command": "python scripts/verify_localized.py SKILL.md --canonical",
+      "status": "pass",
+      "exit_code": 0,
+      "summary": "PASS verbatim rules=6/6 anchors=9/9",
+      "ran_at": null,
+      "details": {
+        "mode": "verbatim",
+        "rules": [1, 2, 3, 4, 5, 6],
+        "anchors_passed": 9,
+        "canonical_sha256": "4c6a5346ff8f9c9f799f4cb00deba87012059598d8f24864b1bfdab8fef60894",
+        "block_hash_match": true
+      }
+    },
+    {
+      "id": "prompt-digests",
+      "label": "提示词指纹核对",
+      "command": "python scripts/prompt_digest.py --verify",
+      "status": "pass",
+      "exit_code": 0,
+      "summary": "4/4 段一致",
+      "ran_at": null,
+      "details": { "checked": 4, "matched": 4 }
+    },
+    {
+      "id": "offline-tests",
+      "label": "离线测试",
+      "command": "python -m pytest -q tests",
+      "status": "pass",
+      "exit_code": 0,
+      "summary": "105 passed, 1 skipped, 26 subtests（样例值，以生成器实跑为准）",
+      "ran_at": null,
+      "details": { "passed": 105, "skipped": 1, "failed": 0, "subtests": 26, "python": "3.12", "os": "sample" }
+    },
+    {
+      "id": "release-bundle",
+      "label": "发布包校验",
+      "command": "sha256sum -c SHA256SUMS",
+      "status": "unverified",
+      "exit_code": null,
+      "summary": "样例未运行；生成器负责核对 v1.2.16 zip 与 SHA256SUMS",
+      "ran_at": null,
+      "details": {
+        "tag": "v1.2.16",
+        "zip_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sums_match": null
+      }
+    },
+    {
+      "id": "version-sync",
+      "label": "版本号全文同步",
+      "command": "python scripts/build_evidence.py --check-versions",
+      "status": "pass",
+      "exit_code": 0,
+      "summary": "1.2.16 × 4 处一致（样例）",
+      "ran_at": null,
+      "details": { "sources": { "skill": "1.2.16", "scripts": "1.2.16", "readme": "1.2.16", "changelog": "1.2.16" } }
+    }
+  ],
+  "prompts": [
+    { "id": "zh-condensed", "version": "p4", "sha256": "45c3642e4110f9c2f1141c94c0818816ec1284b62161fdc965251ea44c976170", "chars": 881, "match": true },
+    { "id": "en-condensed", "version": "p4", "sha256": "e240baff04f4d846fc7df11420310902f5b4a8fff247c57f1fdb77484a31a039", "chars": 2525, "match": true },
+    { "id": "strict-gate", "version": "p4", "sha256": "39c9f4c2fd5ec9f9ec66f260260ea4197742639183b4f15d0dfd0affa7f4e8c5", "chars": 119, "match": true },
+    { "id": "localize-instruction", "version": "p4", "sha256": "194851ea4a48e7caafbd178f0739f3848749183d68008837c266574bad8f320e", "chars": 578, "match": true }
+  ]
+}
