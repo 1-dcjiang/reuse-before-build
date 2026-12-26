@@ -90,8 +90,8 @@ def _check_mcp_handshake() -> dict[str, Any]:
         responses = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
         tools = [t["name"] for t in responses[1]["result"]["tools"]]
         pack_ok = bool(responses[2]["result"]["structuredContent"]["entry"]["sha256"])
-        ok = len(responses) == 3 and len(tools) == 5 and pack_ok
-        summary = f"5 MCP tools ({', '.join(tools)}), rbb_pack ok={pack_ok}"
+        ok = len(responses) == 3 and len(tools) == 8 and pack_ok
+        summary = f"8 MCP tools ({', '.join(tools)}), rbb_pack ok={pack_ok}"
     except (IndexError, KeyError, ValueError) as exc:
         return {"name": "mcp_stdio_handshake", "ok": False, "exit_code": 1, "summary": str(exc)}
     return {"name": "mcp_stdio_handshake", "ok": ok, "exit_code": 0 if ok else 1, "summary": summary}
