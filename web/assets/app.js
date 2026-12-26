@@ -111,14 +111,24 @@
 
     var trimmedHtml = "";
     if (h.trimmed && h.trimmed.length) {
+      var originals = (typeof TRIMMED_ORIGINALS !== "undefined") ? TRIMMED_ORIGINALS : {};
+      var detailBlocks = h.trimmed.map(function (key) {
+        var orig = originals[key];
+        return orig
+          ? '<pre class="code" style="margin-top:8px"><div class="ln"><span>' + esc(orig) + '</span></div></pre>'
+          : '<p style="margin:6px 0">已裁剪段：' + esc(key) + '</p>';
+      }).join("");
       trimmedHtml = '<details class="trimmed"><summary>为满足预算（' + esc(h.budget.limit) + ' ' + esc(h.budget.unit) +
-        '），编译器自动裁剪：' + esc(h.trimmed.join(", ")) + '</summary>' +
-        '仅裁剪示例/次要备注，六条核心不变式（RBB:INVARIANTS）与硬约束逐字节保留。</details>';
+        '），编译器自动裁剪：' + esc(h.trimmed.join(", ")) + '（点击展开查看原文）</summary>' +
+        '<p style="margin:6px 0">仅裁剪示例/次要备注，六条核心不变式（RBB:INVARIANTS）与硬约束逐字节保留。</p>' +
+        detailBlocks + '</details>';
     }
 
+    var dlName = (h.path || (h.slug + ".md")).split("/").pop();
     el("content-card").innerHTML =
-      '<div style="display:flex;justify-content:flex-end;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px">' +
         '<button class="btn" data-copy="' + esc(fullText) + '">复制完整产物</button>' +
+        '<button class="btn" data-download="' + esc(dlName) + '">下载产物</button>' +
       '</div>' +
       '<pre class="code">' + html + '</pre>' + trimmedHtml;
   }
@@ -240,7 +250,17 @@
     if (item) { select(item.getAttribute("data-slug")); return; }
 
     var btn = e.target.closest ? e.target.closest("[data-copy]") : null;
-    if (btn) { copyText(btn.getAttribute("data-copy"), btn); }
+    if (btn) { copyText(btn.getAttribute("data-copy"), btn); return; }
+
+    var dl = e.target.closest ? e.target.closest("[data-download]") : null;
+    if (dl && current) {
+      var content = (PREVIEW_LINES[current.slug] || []).join("\n") + "\n";
+      var blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = dl.getAttribute("data-download") || (current.slug + ".md");
+      a.click();
+    }
   });
 
   el("search").addEventListener("input", function (e) {

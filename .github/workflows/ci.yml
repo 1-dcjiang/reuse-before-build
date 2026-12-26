@@ -39,3 +39,5 @@ jobs:
         run: python -m compiler.compile --check
       - name: Evidence contract check
         run: python scripts/build_evidence.py --check --no-tests
+      - name: Web hosts sync check
+        run: python scripts/export_web_hosts.py --check

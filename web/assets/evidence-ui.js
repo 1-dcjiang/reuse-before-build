@@ -101,8 +101,10 @@
         el("workbench-status").textContent = "当前为 file:// 离线打开；请运行 python -m server.app 后访问 http://127.0.0.1:8787/evidence.html";
         return;
       }
-      el("workbench-status").textContent = "检索与打分中…";
-      postJson("/api/discover", { need: need, limit: 6 }).then(function (disc) {
+      el("workbench-status").textContent = "三轮调研与六维打分中…";
+      var latestResearch = null;
+      postJson("/api/research", { need: need, limit: 6 }).then(function (disc) {
+        latestResearch = disc;
         return postJson("/api/verdict", {
           candidates: disc.candidates || [],
           need: need,
@@ -111,9 +113,15 @@
       }).then(function (res) {
         lastVerdict = res;
         btnExport.disabled = !res.markdown;
-        el("workbench-status").textContent = "裁决完成：" + (res.verdict || "—");
+        el("workbench-status").textContent = "三轮调研与裁决完成：" + (res.verdict || "—");
+        var rounds = (latestResearch && latestResearch.rounds) || {};
+        var r2 = rounds.round2_ecosystem || {};
+        var r3 = rounds.round3_people || {};
+        var ecoCount = (r2.npm || []).length + (r2.crates || []).length + (r2.pypi || []).length;
+        var peopleCount = (r3.github_issues || []).length + (r3.discussions || []).length;
         el("workbench-output").innerHTML =
           '<div class="verify-row"><span class="k">裁决</span><span class="tag ok">' + esc(res.verdict) + '</span><span class="v">' + esc(res.reason) + '</span></div>' +
+          '<div class="verify-row"><span class="k">三轮覆盖</span><span class="v">轮1 GitHub: ' + esc((rounds.round1_github || {}).count || 0) + ' · 轮2 包生态: ' + esc(ecoCount) + ' · 轮3 Issue/HN: ' + esc(peopleCount) + '</span></div>' +
           '<div class="verify-row"><span class="k">首动作</span><span class="v">' + esc((res.next_action || {}).text || "") + '</span></div>';
       }).catch(function (err) {
         el("workbench-status").textContent = "调用失败：" + String(err);
@@ -128,6 +136,31 @@
       a.download = "verdict.md";
       a.click();
     });
+
+    var btnAudit = el("btn-audit");
+    if (btnAudit) {
+      btnAudit.addEventListener("click", function () {
+        var target = (el("audit-repo-input").value || "").trim();
+        if (!target) return;
+        if (window.location.protocol === "file:") {
+          el("audit-output").textContent = "请通过本机 http://127.0.0.1:8787/evidence.html 执行深度审计。";
+          return;
+        }
+        var body = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(target) ? { repo: target } : { path: target };
+        el("audit-output").textContent = "深度审计中…";
+        postJson("/api/audit", body).then(function (res) {
+          var cls = res.gate === "green" ? "ok" : (res.gate === "red" ? "warn" : "");
+          var flags = (res.red_flags || []).length;
+          var sigs = ((res.local && res.local.signals) || []).length;
+          el("audit-output").innerHTML =
+            '<div class="verify-row"><span class="k">可改性闸</span><span class="tag ' + cls + '">' + esc(res.gate) + '</span>' +
+            '<span class="v">红旗: ' + esc(flags) + ' · 信号: ' + esc(sigs) + '</span></div>' +
+            '<pre class="code"><div class="ln"><span>' + esc(JSON.stringify(res, null, 2)) + '</span></div></pre>';
+        }).catch(function (err) {
+          el("audit-output").textContent = "审计失败：" + String(err);
+        });
+      });
+    }
 
     btnRecheck.addEventListener("click", function () {
       var md = (el("recheck-input").value || "").trim();

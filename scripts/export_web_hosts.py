@@ -15,8 +15,9 @@ ROOT = HERE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from compiler.canonical import INVARIANTS_BEGIN, INVARIANTS_END  # noqa: E402
+from compiler.canonical import INVARIANTS_BEGIN, INVARIANTS_END, normalize_lf  # noqa: E402
 from compiler.compile import compile_all  # noqa: E402
+from compiler.renderers._common import EN_SECONDARY_TABLE_NOTES, EN_WORKED_EXAMPLES  # noqa: E402
 
 DEFAULT_OUT = ROOT / "web" / "assets" / "hosts.js"
 BEGIN_MARKER = f"<!-- {INVARIANTS_BEGIN} -->"
@@ -76,9 +77,13 @@ def render_hosts_js(root: Path = ROOT) -> str:
 
     quick_zh = compiled.files["chatgpt/chat_prompt.zh.md"].decode("utf-8")
     quick_en = compiled.files["claude-ai/chat_prompt.en.md"].decode("utf-8")
+    trimmed_originals = {
+        "worked-examples": EN_WORKED_EXAMPLES,
+        "secondary-table-notes": EN_SECONDARY_TABLE_NOTES,
+    }
+    # Intentionally omit commit-dependent timestamps so `--check` stays stable across merges.
     meta = {
         "version": compiled.manifest["version"],
-        "generated_at": compiled.manifest["generated_at"],
         "canonical_digest": compiled.manifest["canonical_digest"],
         "host_count": len(hosts_payload),
     }
@@ -89,6 +94,7 @@ def render_hosts_js(root: Path = ROOT) -> str:
         f"var HOSTS = {json.dumps(hosts_payload, ensure_ascii=False, indent=2)};",
         f"var PREVIEWS = {json.dumps(previews, ensure_ascii=False)};",
         f"var QUICK_PROMPTS = {json.dumps({'zh': quick_zh, 'en': quick_en}, ensure_ascii=False)};",
+        f"var TRIMMED_ORIGINALS = {json.dumps(trimmed_originals, ensure_ascii=False)};",
         "var PREVIEW_LINES = {};",
         "Object.keys(PREVIEWS).forEach(function (slug) {",
         "  var p = PREVIEWS[slug];",
@@ -108,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     target = Path(args.out)
     rendered = render_hosts_js(ROOT)
     if args.check:
-        if not target.is_file() or target.read_text(encoding="utf-8") != rendered:
+        if not target.is_file() or normalize_lf(target.read_text(encoding="utf-8")) != normalize_lf(rendered):
             print(f"FAIL  {target} is out of date; run python scripts/export_web_hosts.py", file=sys.stderr)
             return 1
         print(f"PASS  {target.name} matches compiled 54-host manifest")
