@@ -37,3 +37,5 @@ jobs:
         run: python scripts/prompt_digest.py --verify
       - name: Compiler check
         run: python -m compiler.compile --check
+      - name: Evidence contract check
+        run: python scripts/build_evidence.py --check --no-tests
