@@ -78,25 +78,8 @@ tests/fixtures/gh_search_repos.json    recorded `gh search repos --json` output 
 CHANGELOG.md                           version history
 ```
 
-## Rule compare console
-
-`web/` is a static, zero-dependency page that renders the same core rule text across all five hosts, so the "rules identical, packaging differs" claim can be checked by eye instead of by reading five rule files side by side.
-
-- `web/index.html` — one host at a time: install method, contents, self-check.
-- `web/compare.html` — segment-aligned diff across hosts. A green banner means the rule body is verbatim-identical everywhere and only packaging differs; a red banner means a rule body was edited.
-
-Open locally:
-
-```bash
-open web/index.html        # macOS
-start web\index.html       # Windows
-```
-
-**Note on `file://`:** mobile browsers block script loading from `file://`, so a phone opening a copied file renders styles but no host list. Serve over http(s) for mobile checks.
-
-**Sample data only.** `web/fixtures/manifest.sample.json` is hand-written fixture data for the demo. It is not a real generated manifest, and nothing in `web/` reads from `dist/`. Real artifacts are produced by the pipeline, not by this page.
-
 ## Vendored release assets
+
 Each tag publishes a verifiable bundle for downstream vendors:
 
 - `reuse-before-build-v<version>.zip` — a clean `git archive` snapshot of the tag.
@@ -153,7 +136,7 @@ python scripts/verify_localized.py <localized-copy>
 ```
 
 `PASS` means the block is intact — either verbatim (hash matches, so any edit is caught) or, for a
-translated copy carrying a `RBB:INVARIANTS:LANG:` marker, that the block still holds exactly 1..5
+translated copy carrying a `RBB:INVARIANTS:LANG:` marker, that the block still holds exactly 1..6
 numbered rules (only column-0 numbering counts, so indented sub-items don't confuse it), each rule's
 anchor survives, all nine skill-level anchors survive, and the copy ends with the
 `localized: host=… | kept=… | changed=… | unsupported=…` line (tolerating up to 8 trailing non-empty
@@ -207,7 +190,7 @@ Check the script without network:
 python -m unittest discover -s tests -v
 ```
 
-Current suite: **95 tests** (plus 26 subtests), all offline; `ruff check .` is green. For a GitHub Enterprise host, pass `--gh-host ghe.example.com` (or set `GH_HOST`); the same host is used for both the auth check and the search subprocess.
+Current suite: **105 tests** (plus 26 subtests), all offline; `ruff check .` is green. For a GitHub Enterprise host, pass `--gh-host ghe.example.com` (or set `GH_HOST`); the same host is used for both the auth check and the search subprocess.
 
 ## Three red lines
 
