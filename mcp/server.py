@@ -78,6 +78,19 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "rbb_audit",
+        "description": "Run deep modifiability (7-point spaghetti check), untrusted README red-flag/prompt-injection scan, and Step 5 licence ledger on a GitHub repo or local checkout.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "GitHub owner/name for remote deep inspection"},
+                "path": {"type": "string", "description": "Local repository checkout path for 7-point AST modifiability audit"},
+                "readme": {"type": "string", "description": "Optional raw README text to scan for red flags"},
+                "need": {"type": "string", "description": "Optional requirement text for fit scoring"},
+            },
+        },
+    },
 ]
 
 
@@ -135,6 +148,14 @@ class RbbMcpServer:
             host_slug = str(arguments.get("host") or "").strip()
             text = str(arguments.get("text") or "")
             return self.service.verify(host_slug, text)
+
+        if name == "rbb_audit":
+            return self.service.audit(
+                repo=str(arguments.get("repo") or ""),
+                path=str(arguments.get("path") or ""),
+                readme=str(arguments.get("readme") or ""),
+                need=str(arguments.get("need") or ""),
+            )
 
         msg = f"Unknown tool: {name}"
         raise KeyError(msg)
