@@ -104,3 +104,42 @@ def lookup_pypi(
     if cache is not None:
         cache.set("pypi_pkg", name.lower(), record)
     return record, None
+
+
+def search_crates(
+    query: str,
+    *,
+    limit: int = 4,
+    cache: DiskCache | None = None,
+    fetcher=_fetch_json,
+) -> tuple[list[dict], str | None]:
+    """Search Rust crates.io public API with graceful unavailable degradation."""
+    per_page = max(1, min(10, int(limit)))
+    cache_key = f"{query}|{per_page}"
+    if cache is not None:
+        cached = cache.get("crates_search", cache_key)
+        if isinstance(cached, list):
+            return cached, None
+
+    params = urllib.parse.urlencode({"q": query, "per_page": per_page})
+    data, err = fetcher(f"https://crates.io/api/v1/crates?{params}")
+    if err or not isinstance(data, dict):
+        return [], err or "unavailable"
+
+    results: list[dict] = []
+    for crate in data.get("crates") or []:
+        if not isinstance(crate, dict) or not crate.get("name"):
+            continue
+        results.append(
+            {
+                "registry": "crates.io",
+                "name": crate["name"],
+                "version": crate.get("newest_version") or "unavailable",
+                "downloads": crate.get("downloads", "unavailable"),
+                "description": crate.get("description") or "",
+                "url": crate.get("repository") or f"https://crates.io/crates/{crate['name']}",
+            }
+        )
+    if cache is not None:
+        cache.set("crates_search", cache_key, results)
+    return results, None

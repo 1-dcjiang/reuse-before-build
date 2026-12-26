@@ -178,3 +178,56 @@ def fetch_repository(
     if cache is not None:
         cache.set("gh_repo", cleaned.lower(), record)
     return record, None
+
+
+def search_issues(
+    query: str,
+    *,
+    repo: str = "",
+    limit: int = 5,
+    cache: DiskCache | None = None,
+    fetcher=_http_get_json,
+) -> tuple[list[dict], str | None]:
+    """Round 3 people/issue archaeology via GitHub Search Issues API."""
+    per_page = max(1, min(10, int(limit)))
+    q = f"{query.strip()} is:issue"
+    if repo.strip() and REPO_NAME_RE.match(repo.strip()):
+        q = f"repo:{repo.strip()} {q}"
+    cache_key = f"{q}|{per_page}"
+    if cache is not None:
+        cached = cache.get("gh_issues", cache_key)
+        if isinstance(cached, list):
+            return cached, None
+
+    params = urllib.parse.urlencode({"q": q, "sort": "comments", "order": "desc", "per_page": per_page})
+    data, err = fetcher(f"{API_BASE}/search/issues?{params}")
+    if err or not isinstance(data, dict):
+        return [], err or "unavailable"
+
+    items: list[dict] = []
+    for raw in data.get("items") or []:
+        if not isinstance(raw, dict):
+            continue
+        repo_url = str(raw.get("repository_url") or "")
+        repo_name = "/".join(repo_url.rstrip("/").split("/")[-2:]) if "/repos/" in repo_url else ""
+        labels = [str(lb.get("name", "")) for lb in (raw.get("labels") or []) if isinstance(lb, dict)]
+        pr_welcome = any(
+            kw in lb.lower()
+            for lb in labels
+            for kw in ("pr welcome", "help wanted", "good first issue", "contributions welcome")
+        )
+        items.append(
+            {
+                "repo": repo_name,
+                "number": raw.get("number"),
+                "title": raw.get("title") or "",
+                "state": raw.get("state") or "unknown",
+                "comments": raw.get("comments", 0),
+                "labels": labels,
+                "pr_welcome": pr_welcome,
+                "url": raw.get("html_url") or "",
+            }
+        )
+    if cache is not None:
+        cache.set("gh_issues", cache_key, items)
+    return items, None
