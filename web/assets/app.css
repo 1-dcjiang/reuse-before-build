@@ -120,6 +120,7 @@ html, body {
   cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
+.btn.copied { border-color: var(--ok); color: var(--ok); }
 .btn:active { background: var(--accent); color: #fff; }
 
 pre.code {

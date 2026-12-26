@@ -144,32 +144,63 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ── 复制（file:// 下有兜底） ── */
+  /* ── 复制（三层兜底，file:// 下也要能用） ── */
   function copyText(text, btn) {
-    function done() {
-      var old = btn.textContent;
-      btn.textContent = "已复制";
-      setTimeout(function () { btn.textContent = old; }, 1200);
-    }
-    function fallback() {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); done(); }
-      catch (e) {
-        btn.textContent = "请手动选中";
-        setTimeout(function () { btn.textContent = "复制"; }, 1500);
-      }
-      document.body.removeChild(ta);
+    var label = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", label);
+
+    function ok(msg) {
+      btn.textContent = msg || "已复制";
+      btn.classList.add("copied");
+      setTimeout(function () {
+        btn.textContent = label;
+        btn.classList.remove("copied");
+      }, 1400);
     }
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    /* 层 3：手动选中，让用户自己 Ctrl+C */
+    function manual() {
+      var cell = btn.parentNode.querySelector(".path-val");
+      if (cell) {
+        var r = document.createRange();
+        r.selectNodeContents(cell);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "已选中，按 Ctrl+C";
+        setTimeout(function () { btn.textContent = label; }, 2600);
+        return;
+      }
+      btn.textContent = "复制失败";
+      setTimeout(function () { btn.textContent = label; }, 1400);
+    }
+
+    /* 层 2：execCommand 兜底 */
+    function legacy() {
+      var ok2 = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok2 = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {
+        ok2 = false;
+      }
+      if (ok2) { ok(); } else { manual(); }
+    }
+
+    /* 层 1：现代 API */
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        ok();
+      }).catch(legacy);
     } else {
-      fallback();
+      legacy();
     }
   }
 
