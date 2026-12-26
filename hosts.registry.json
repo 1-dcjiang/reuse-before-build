@@ -1,0 +1,989 @@
+{
+  "version": 1,
+  "hosts": [
+    {
+      "slug": "claude-code",
+      "name": "Claude Code",
+      "class": "A",
+      "target": ".claude/skills/reuse-before-build/",
+      "paths": {
+        "win": "%USERPROFILE%\\.claude\\skills\\reuse-before-build\\",
+        "mac": "~/.claude/skills/reuse-before-build/",
+        "linux": "~/.claude/skills/reuse-before-build/"
+      },
+      "variant": "skill_dir",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "description", "limit": 500 },
+      "verified_at": "2026-12-25",
+      "source_url": "https://docs.claude.com/en/docs/claude-code/skills",
+      "doc_anchor": "a-类补充deepseek-harnessdsh",
+      "doc_aliases": ["Claude（Skills / Claude Code）", "Claude Skills", "Claude Code"],
+      "notes": "Drop the full skill directory; also supports project-level CLAUDE.md (see claude-md)."
+    },
+    {
+      "slug": "deepseek-harness",
+      "name": "DeepSeek Harness (dsh)",
+      "class": "A",
+      "target": ".dsh/skills/reuse-before-build/",
+      "paths": {
+        "win": "%USERPROFILE%\\.dsh\\skills\\reuse-before-build\\",
+        "mac": "~/.dsh/skills/reuse-before-build/",
+        "linux": "~/.dsh/skills/reuse-before-build/"
+      },
+      "variant": "skill_dir",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "description", "limit": 500 },
+      "verified_at": "2026-12-25",
+      "source_url": "https://github.com/deepseek-ai",
+      "doc_anchor": "a-类补充deepseek-harnessdsh",
+      "doc_aliases": ["DeepSeek Harness（`dsh`）", "DeepSeek Harness", "dsh"],
+      "notes": "Verified on 0.2.2-rc.1; single-level discovery only and 500-char catalog description limit."
+    },
+    {
+      "slug": "agent-skills",
+      "name": "Agent Skills Standard",
+      "class": "A",
+      "target": ".agents/skills/reuse-before-build/",
+      "paths": {
+        "win": "%USERPROFILE%\\.agents\\skills\\reuse-before-build\\",
+        "mac": "~/.agents/skills/reuse-before-build/",
+        "linux": "~/.agents/skills/reuse-before-build/"
+      },
+      "variant": "skill_dir",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "description", "limit": 500 },
+      "verified_at": "2026-12-25",
+      "source_url": "https://agentskills.io/specification",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["支持 Agent Skills 规范的宿主"],
+      "notes": "Portable Agent Skills directory package compatible with ~/.agents/skills/."
+    },
+    {
+      "slug": "agents-md",
+      "name": "AGENTS.md",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://agents.md",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["AGENTS.md"],
+      "notes": "Cross-tool de facto standard read by Codex CLI, Cursor, Jules, Amp, OpenCode, Zed, Cline, Junie, etc."
+    },
+    {
+      "slug": "codex",
+      "name": "Codex CLI",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://github.com/openai/codex",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Codex CLI"],
+      "notes": "Reads repository-root AGENTS.md and ~/.agents/skills/."
+    },
+    {
+      "slug": "jules",
+      "name": "Jules",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://jules.google",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Jules"]
+    },
+    {
+      "slug": "amp",
+      "name": "Amp",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://ampcode.com",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Amp"]
+    },
+    {
+      "slug": "opencode",
+      "name": "OpenCode",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://opencode.ai",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["OpenCode"]
+    },
+    {
+      "slug": "zed",
+      "name": "Zed",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://zed.dev/docs/ai/rules",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Zed"]
+    },
+    {
+      "slug": "openhands",
+      "name": "OpenHands",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.all-hands.dev",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["OpenHands"]
+    },
+    {
+      "slug": "claude-md",
+      "name": "Claude Code (CLAUDE.md)",
+      "class": "B",
+      "target": "CLAUDE.md",
+      "paths": {
+        "win": "<repo>\\CLAUDE.md",
+        "mac": "<repo>/CLAUDE.md",
+        "linux": "<repo>/CLAUDE.md"
+      },
+      "variant": "claude_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.claude.com/en/docs/claude-code/memory",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["CLAUDE.md"],
+      "notes": "Repository-level CLAUDE.md; can coexist with AGENTS.md."
+    },
+    {
+      "slug": "github-copilot",
+      "name": "GitHub Copilot (Chat / Coding Agent)",
+      "class": "B",
+      "target": ".github/copilot-instructions.md",
+      "paths": {
+        "win": "<repo>\\.github\\copilot-instructions.md",
+        "mac": "<repo>/.github/copilot-instructions.md",
+        "linux": "<repo>/.github/copilot-instructions.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["GitHub Copilot（Chat / Coding Agent）", "Copilot"]
+    },
+    {
+      "slug": "cursor",
+      "name": "Cursor",
+      "class": "B",
+      "target": ".cursor/rules/reuse-before-build.mdc",
+      "paths": {
+        "win": "<repo>\\.cursor\\rules\\reuse-before-build.mdc",
+        "mac": "<repo>/.cursor/rules/reuse-before-build.mdc",
+        "linux": "<repo>/.cursor/rules/reuse-before-build.mdc"
+      },
+      "variant": "cursor_mdc",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "description", "limit": 500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://cursor.com/docs/context/rules",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Cursor"],
+      "notes": "MDC format with frontmatter (description, globs, alwaysApply)."
+    },
+    {
+      "slug": "windsurf",
+      "name": "Windsurf (Cascade)",
+      "class": "B",
+      "target": ".windsurf/rules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.windsurf\\rules\\reuse-before-build.md",
+        "mac": "<repo>/.windsurf/rules/reuse-before-build.md",
+        "linux": "<repo>/.windsurf/rules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.windsurf.com/windsurf/cascade/memories",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Windsurf（Cascade）", "Windsurf"]
+    },
+    {
+      "slug": "cline",
+      "name": "Cline",
+      "class": "B",
+      "target": ".clinerules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.clinerules\\reuse-before-build.md",
+        "mac": "<repo>/.clinerules/reuse-before-build.md",
+        "linux": "<repo>/.clinerules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.cline.bot/features/cline-rules",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Cline"],
+      "notes": "Supports .clinerules/ or .cline/rules/ as well as global AGENTS.md."
+    },
+    {
+      "slug": "roo-code",
+      "name": "Roo Code",
+      "class": "B",
+      "target": ".roo/rules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.roo\\rules\\reuse-before-build.md",
+        "mac": "<repo>/.roo/rules/reuse-before-build.md",
+        "linux": "<repo>/.roo/rules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.roocode.com/features/custom-instructions",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Roo Code", "Roo"]
+    },
+    {
+      "slug": "kilo-code",
+      "name": "Kilo Code",
+      "class": "B",
+      "target": ".kilocode/rules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.kilocode\\rules\\reuse-before-build.md",
+        "mac": "<repo>/.kilocode/rules/reuse-before-build.md",
+        "linux": "<repo>/.kilocode/rules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://kilocode.ai/docs/advanced-usage/custom-rules",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Kilo Code", "Kilo"],
+      "notes": "Newer versions also support kilo.jsonc instructions or .kilo/rules/; check docs before installing."
+    },
+    {
+      "slug": "continue",
+      "name": "Continue",
+      "class": "B",
+      "target": ".continue/rules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.continue\\rules\\reuse-before-build.md",
+        "mac": "<repo>/.continue/rules/reuse-before-build.md",
+        "linux": "<repo>/.continue/rules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.continue.dev/customize/deep-dives/rules",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Continue"]
+    },
+    {
+      "slug": "aider",
+      "name": "Aider",
+      "class": "B",
+      "target": "CONVENTIONS.md",
+      "paths": {
+        "win": "<repo>\\CONVENTIONS.md",
+        "mac": "<repo>/CONVENTIONS.md",
+        "linux": "<repo>/CONVENTIONS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://aider.chat/docs/usage/conventions.html",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Aider"],
+      "notes": "Pass via --read CONVENTIONS.md or add to .aider.conf.yml."
+    },
+    {
+      "slug": "gemini-cli",
+      "name": "Gemini CLI",
+      "class": "B",
+      "target": "GEMINI.md",
+      "paths": {
+        "win": "<repo>\\GEMINI.md",
+        "mac": "<repo>/GEMINI.md",
+        "linux": "<repo>/GEMINI.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://github.com/google-gemini/gemini-cli",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Gemini CLI"]
+    },
+    {
+      "slug": "kiro",
+      "name": "Kiro",
+      "class": "B",
+      "target": ".kiro/steering/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.kiro\\steering\\reuse-before-build.md",
+        "mac": "<repo>/.kiro/steering/reuse-before-build.md",
+        "linux": "<repo>/.kiro/steering/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://kiro.dev/docs/steering/",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Kiro"]
+    },
+    {
+      "slug": "amazon-q",
+      "name": "Amazon Q Developer",
+      "class": "B",
+      "target": ".amazonq/rules/reuse-before-build.md",
+      "paths": {
+        "win": "<repo>\\.amazonq\\rules\\reuse-before-build.md",
+        "mac": "<repo>/.amazonq/rules/reuse-before-build.md",
+        "linux": "<repo>/.amazonq/rules/reuse-before-build.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/context-project-rules.html",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Amazon Q Developer", "Amazon Q"]
+    },
+    {
+      "slug": "junie",
+      "name": "JetBrains AI / Junie",
+      "class": "B",
+      "target": ".junie/guidelines.md",
+      "paths": {
+        "win": "<repo>\\.junie\\guidelines.md",
+        "mac": "<repo>/.junie/guidelines.md",
+        "linux": "<repo>/.junie/guidelines.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 6000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.jetbrains.com/help/junie/customize-guidelines.html",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["JetBrains AI", "JetBrains Junie", "Junie"]
+    },
+    {
+      "slug": "trae",
+      "name": "Trae",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.trae.ai",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Trae"],
+      "notes": "Use project rules entry or AGENTS.md."
+    },
+    {
+      "slug": "qoder",
+      "name": "Qoder",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://qoder.com",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["Qoder"]
+    },
+    {
+      "slug": "lingma",
+      "name": "通义灵码 (Lingma)",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://lingma.aliyun.com",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["通义灵码", "Lingma"]
+    },
+    {
+      "slug": "codegeex",
+      "name": "CodeGeeX",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://codegeex.cn",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["CodeGeeX"]
+    },
+    {
+      "slug": "comate",
+      "name": "文心 Comate",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://comate.baidu.com",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["文心 Comate", "Comate"]
+    },
+    {
+      "slug": "codebuddy",
+      "name": "腾讯 CodeBuddy",
+      "class": "B",
+      "target": "AGENTS.md",
+      "paths": {
+        "win": "<repo>\\AGENTS.md",
+        "mac": "<repo>/AGENTS.md",
+        "linux": "<repo>/AGENTS.md"
+      },
+      "variant": "agents_md",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "file", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://copilot.tencent.com",
+      "doc_anchor": "b-类规则文件对照",
+      "doc_aliases": ["腾讯 CodeBuddy", "CodeBuddy"]
+    },
+    {
+      "slug": "chatgpt",
+      "name": "ChatGPT",
+      "class": "C",
+      "target": "Settings → Personalization → Custom Instructions",
+      "paths": {
+        "win": "Settings → Personalization → Custom Instructions",
+        "mac": "Settings → Personalization → Custom Instructions",
+        "linux": "Settings → Personalization → Custom Instructions"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://help.openai.com/en/articles/8096356-custom-instructions-for-chatgpt",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["ChatGPT"],
+      "notes": "Single custom instructions box is 1500 chars; upload SKILL.md as Project knowledge file for full rules."
+    },
+    {
+      "slug": "claude-ai",
+      "name": "Claude.ai",
+      "class": "C",
+      "target": "Projects → Project knowledge / Custom style",
+      "paths": {
+        "win": "Projects → Project knowledge / Custom style",
+        "mac": "Projects → Project knowledge / Custom style",
+        "linux": "Projects → Project knowledge / Custom style"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://support.anthropic.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Claude.ai"]
+    },
+    {
+      "slug": "gemini",
+      "name": "Gemini",
+      "class": "C",
+      "target": "Gems → Custom Gem instructions",
+      "paths": {
+        "win": "Gems → Custom Gem instructions",
+        "mac": "Gems → Custom Gem instructions",
+        "linux": "Gems → Custom Gem instructions"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://support.google.com/gemini",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Gemini"]
+    },
+    {
+      "slug": "grok",
+      "name": "Grok",
+      "class": "C",
+      "target": "Custom instructions / first system prompt",
+      "paths": {
+        "win": "Custom instructions / first system prompt",
+        "mac": "Custom instructions / first system prompt",
+        "linux": "Custom instructions / first system prompt"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.x.ai",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Grok"]
+    },
+    {
+      "slug": "microsoft-copilot",
+      "name": "Microsoft Copilot",
+      "class": "C",
+      "target": "Copilot Studio → Agent instructions",
+      "paths": {
+        "win": "Copilot Studio → Agent instructions",
+        "mac": "Copilot Studio → Agent instructions",
+        "linux": "Copilot Studio → Agent instructions"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Microsoft Copilot", "Copilot Chat"]
+    },
+    {
+      "slug": "perplexity",
+      "name": "Perplexity",
+      "class": "C",
+      "target": "Space → Custom instructions",
+      "paths": {
+        "win": "Space → Custom instructions",
+        "mac": "Space → Custom instructions",
+        "linux": "Space → Custom instructions"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.perplexity.ai/hub",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Perplexity"]
+    },
+    {
+      "slug": "le-chat",
+      "name": "Mistral Le Chat",
+      "class": "C",
+      "target": "Custom instructions / Agents",
+      "paths": {
+        "win": "Custom instructions / Agents",
+        "mac": "Custom instructions / Agents",
+        "linux": "Custom instructions / Agents"
+      },
+      "variant": "chat_prompt",
+      "lang": "both",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 4000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.mistral.ai",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Mistral Le Chat", "Le Chat"]
+    },
+    {
+      "slug": "deepseek",
+      "name": "DeepSeek",
+      "class": "C",
+      "target": "系统提示 / 自定义提示词",
+      "paths": {
+        "win": "系统提示 / 自定义提示词",
+        "mac": "系统提示 / 自定义提示词",
+        "linux": "系统提示 / 自定义提示词"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://chat.deepseek.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["DeepSeek"]
+    },
+    {
+      "slug": "doubao",
+      "name": "豆包 (Doubao)",
+      "class": "C",
+      "target": "自定义指令 / 智能体设定",
+      "paths": {
+        "win": "自定义指令 / 智能体设定",
+        "mac": "自定义指令 / 智能体设定",
+        "linux": "自定义指令 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.doubao.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["豆包", "Doubao"]
+    },
+    {
+      "slug": "kimi",
+      "name": "Kimi",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://kimi.moonshot.cn",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["Kimi"]
+    },
+    {
+      "slug": "qwen",
+      "name": "通义千问 (Qwen)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://tongyi.aliyun.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["通义千问", "通义", "Qwen"]
+    },
+    {
+      "slug": "ernie",
+      "name": "文心一言 (ERNIE)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://yiyan.baidu.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["文心一言", "文心", "ERNIE"]
+    },
+    {
+      "slug": "yuanbao",
+      "name": "腾讯元宝 (Yuanbao)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://yuanbao.tencent.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["腾讯元宝", "元宝", "Yuanbao"]
+    },
+    {
+      "slug": "zhipu",
+      "name": "智谱清言 (Zhipu)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://chatglm.cn",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["智谱清言", "智谱", "Zhipu"]
+    },
+    {
+      "slug": "spark",
+      "name": "讯飞星火 (Spark)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://xinghuo.xfyun.cn",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["讯飞星火", "星火", "Spark"]
+    },
+    {
+      "slug": "minimax",
+      "name": "MiniMax",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.minimaxi.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["MiniMax"]
+    },
+    {
+      "slug": "stepfun",
+      "name": "阶跃 (StepFun)",
+      "class": "C",
+      "target": "人设 / 提示词 / 智能体设定",
+      "paths": {
+        "win": "人设 / 提示词 / 智能体设定",
+        "mac": "人设 / 提示词 / 智能体设定",
+        "linux": "人设 / 提示词 / 智能体设定"
+      },
+      "variant": "chat_prompt",
+      "lang": "zh",
+      "budget": { "unit": "chars", "field": "custom_instructions", "limit": 1500 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.stepfun.com",
+      "doc_anchor": "c-类聊天平台落位",
+      "doc_aliases": ["阶跃", "StepFun"]
+    },
+    {
+      "slug": "langchain",
+      "name": "LangChain",
+      "class": "D",
+      "target": "system_prompt (first block + search/fetch/gh tools)",
+      "paths": {
+        "win": "system_prompt (first block)",
+        "mac": "system_prompt (first block)",
+        "linux": "system_prompt (first block)"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.langchain.com",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["LangChain"]
+    },
+    {
+      "slug": "llamaindex",
+      "name": "LlamaIndex",
+      "class": "D",
+      "target": "system_prompt (first block + search/fetch/gh tools)",
+      "paths": {
+        "win": "system_prompt (first block)",
+        "mac": "system_prompt (first block)",
+        "linux": "system_prompt (first block)"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.llamaindex.ai",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["LlamaIndex"]
+    },
+    {
+      "slug": "crewai",
+      "name": "CrewAI",
+      "class": "D",
+      "target": "Agent backstory / system_prompt",
+      "paths": {
+        "win": "Agent backstory / system_prompt",
+        "mac": "Agent backstory / system_prompt",
+        "linux": "Agent backstory / system_prompt"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.crewai.com",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["CrewAI"]
+    },
+    {
+      "slug": "autogen",
+      "name": "AutoGen",
+      "class": "D",
+      "target": "system_message (first block + tools)",
+      "paths": {
+        "win": "system_message (first block)",
+        "mac": "system_message (first block)",
+        "linux": "system_message (first block)"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://microsoft.github.io/autogen/",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["AutoGen"]
+    },
+    {
+      "slug": "dify",
+      "name": "Dify",
+      "class": "D",
+      "target": "Agent / Workflow → System Prompt",
+      "paths": {
+        "win": "Agent / Workflow → System Prompt",
+        "mac": "Agent / Workflow → System Prompt",
+        "linux": "Agent / Workflow → System Prompt"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.dify.ai",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["Dify"]
+    },
+    {
+      "slug": "coze",
+      "name": "Coze",
+      "class": "D",
+      "target": "Persona & Prompt → System Prompt",
+      "paths": {
+        "win": "Persona & Prompt → System Prompt",
+        "mac": "Persona & Prompt → System Prompt",
+        "linux": "Persona & Prompt → System Prompt"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://www.coze.com/docs",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["Coze"]
+    },
+    {
+      "slug": "n8n",
+      "name": "n8n",
+      "class": "D",
+      "target": "AI Agent node → System Message",
+      "paths": {
+        "win": "AI Agent node → System Message",
+        "mac": "AI Agent node → System Message",
+        "linux": "AI Agent node → System Message"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["n8n"]
+    },
+    {
+      "slug": "custom-agent",
+      "name": "Custom Agent (自研 Agent)",
+      "class": "D",
+      "target": "system_prompt (first block + search/fetch/gh tools)",
+      "paths": {
+        "win": "system_prompt (first block)",
+        "mac": "system_prompt (first block)",
+        "linux": "system_prompt (first block)"
+      },
+      "variant": "system_prompt",
+      "lang": "en",
+      "budget": { "unit": "chars", "field": "system_prompt", "limit": 8000 },
+      "verified_at": "2026-11-09",
+      "source_url": "https://github.com/1-dcjiang/reuse-before-build",
+      "doc_anchor": "先认清四类落位",
+      "doc_aliases": ["自研 Agent"]
+    }
+  ]
+}
