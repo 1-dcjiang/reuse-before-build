@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""为下游 vendor 打一份可校验的发布包。
+"""为下游 vendor 与静态站打一份可校验的发布包。
 
 产物（放在 --out-dir）：
-  reuse-before-build-v<version>.zip   git archive 出的 **tag 快照**，带固定前缀
-  integration-seam.md                 接入口与薄适配层指南，供 vendor 直接读
-  SHA256SUMS                          上面两个文件的 sha256，`sha256sum -c` 可直接验
+  reuse-before-build-v<version>.zip       git archive 出的 **tag 快照**，带固定前缀
+  reuse-before-build-dist-v<version>.zip  编译器产出的全量 dist/（54 宿主 + manifest.json）
+  manifest.json                           编译器产出的宿主产物索引（供静态站从 Release 读取）
+  integration-seam.md                     接入口与薄适配层指南，供 vendor 直接读
+  SHA256SUMS                              上面四个文件的 sha256，`sha256sum -c` 可直接验
 
 安全约束：
   - `--version` 必须与 SKILL.md 的 `version` 一致；
   - `v<version>` tag 必须存在，且必须指向当前 HEAD；
   - 工作区必须干净（`git status --porcelain --untracked-files=no` 为空；未跟踪的本地缓存不影响 tag 快照）；
-  - 三个产物已存在时拒绝覆盖，和 repo_scan 的输出策略一致。
+  - 目标产物已存在时拒绝覆盖，和 repo_scan 的输出策略一致。
 
 用法：
-    python scripts/make_release_bundle.py --version 1.2.12 --out-dir dist
+    python scripts/make_release_bundle.py --version 1.2.16 --out-dir release-out
 """
 
 from __future__ import annotations
@@ -24,12 +26,19 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 __version__ = "1.2.16"
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from compiler.compile import compile_all  # noqa: E402
+
+ZIP_FIXED_TIME = (2026, 12, 25, 0, 0, 0)
 
 
 def sha256_file(path: Path) -> str:
@@ -85,14 +94,41 @@ def ensure_release_policy(version: str) -> str:
     return tag
 
 
+def build_dist_assets(version: str, out_dir: Path) -> tuple[Path, Path]:
+    """编译全量宿主产物并写出确定性 dist zip 与顶层 manifest.json。"""
+    out_dir = Path(out_dir)
+    dist_archive = out_dir / f"reuse-before-build-dist-v{version}.zip"
+    manifest_file = out_dir / "manifest.json"
+    for path in (dist_archive, manifest_file):
+        if path.exists():
+            raise ValueError(f"产物已存在，拒绝覆盖：{path}")
+
+    compiled = compile_all(ROOT)
+    if compiled.failures:
+        raise ValueError("编译器校验失败，拒绝打发布包：" + "; ".join(compiled.failures))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(dist_archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for rel, raw in sorted(compiled.files.items()):
+            info = zipfile.ZipInfo(filename=f"dist/{rel}", date_time=ZIP_FIXED_TIME)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, raw)
+
+    manifest_file.write_bytes(compiled.files["manifest.json"])
+    return dist_archive, manifest_file
+
+
 def build(version: str, out_dir: Path) -> list[Path]:
     out_dir = Path(out_dir)
     tag = ensure_release_policy(version)
     prefix = f"reuse-before-build-{version}/"
     archive = out_dir / f"reuse-before-build-v{version}.zip"
+    dist_archive = out_dir / f"reuse-before-build-dist-v{version}.zip"
+    manifest_file = out_dir / "manifest.json"
     doc = out_dir / "integration-seam.md"
     sums = out_dir / "SHA256SUMS"
-    for path in (archive, doc, sums):
+    for path in (archive, dist_archive, manifest_file, doc, sums):
         if path.exists():
             raise ValueError(f"产物已存在，拒绝覆盖：{path}")
 
@@ -114,18 +150,20 @@ def build(version: str, out_dir: Path) -> list[Path]:
     if not archive.is_file():
         raise ValueError(f"git archive 没有写出 {archive}")
 
+    build_dist_assets(version, out_dir)
     shutil.copyfile(ROOT / "references" / "integration-seam.md", doc)
 
+    hashed = (archive, dist_archive, manifest_file, doc)
     sums.write_text(
-        "".join(f"{sha256_file(path)}  {path.name}\n" for path in (archive, doc)),
+        "".join(f"{sha256_file(path)}  {path.name}\n" for path in hashed),
         encoding="utf-8",
         newline="\n",
     )
-    return [archive, doc, sums]
+    return [archive, dist_archive, manifest_file, doc, sums]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="生成可校验的 vendor 发布包")
+    parser = argparse.ArgumentParser(description="生成可校验的 vendor 与 dist 发布包")
     parser.add_argument("--version", default="", help="默认读 SKILL.md 的 version")
     parser.add_argument("--out-dir", default="dist", help="产物目录，默认 dist")
     args = parser.parse_args(argv)

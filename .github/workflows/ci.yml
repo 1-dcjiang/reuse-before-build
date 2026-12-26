@@ -33,3 +33,5 @@ jobs:
         run: python scripts/verify_localized.py SKILL.md --canonical
       - name: Prompt digests
         run: python scripts/prompt_digest.py --verify
+      - name: Compiler check
+        run: python -m compiler.compile --check
