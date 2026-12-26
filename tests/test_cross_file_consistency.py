@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -118,6 +119,35 @@ class TestFoundationCheck(unittest.TestCase):
         self.assertNotIn("green/yellow, make the core improvement", en)
         self.assertIn("先判断核心层能不能做得更好", adapters)
         self.assertIn("check whether its core layer can be materially improved", adapters)
+
+
+
+class TestDocNumbers(unittest.TestCase):
+    """散文里的数字必须与契约同步：规则 6 条、全局锚点 9 项、测试 105。
+    1.2.15 加规则 6 时 README / host-adapters 的散文漏改过，这里锁住防再漂移。"""
+
+    def test_readme_test_count_is_current(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("**105 tests**", readme)
+        self.assertNotIn("**95 tests**", readme)
+
+    def test_readme_rule_range_is_six(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("1..6", readme)
+        self.assertNotIn("1..5", readme)
+
+    def test_host_adapters_rule_and_anchor_counts(self):
+        adapters = (ROOT / "references" / "host-adapters.md").read_text(encoding="utf-8")
+        self.assertIn("规则条数 1..6", adapters)
+        self.assertIn("九项全局锚点", adapters)
+        self.assertNotIn("1..5", adapters)
+        self.assertNotIn("六项全局锚点", adapters)
+
+    def test_contract_counts_match_prose(self):
+        contract = json.loads((ROOT / "localization.contract.json").read_text(encoding="utf-8"))
+        self.assertEqual(contract["rules_min"], 6)
+        self.assertEqual(len(contract["rule_anchors"]), 6)
+        self.assertEqual(len(contract["must_have"]), 9)
 
 
 if __name__ == "__main__":
