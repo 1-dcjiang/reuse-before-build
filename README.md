@@ -78,8 +78,25 @@ tests/fixtures/gh_search_repos.json    recorded `gh search repos --json` output 
 CHANGELOG.md                           version history
 ```
 
-## Vendored release assets
+## Rule compare console
 
+`web/` is a static, zero-dependency page that renders the same core rule text across all five hosts, so the "rules identical, packaging differs" claim can be checked by eye instead of by reading five rule files side by side.
+
+- `web/index.html` — one host at a time: install method, contents, self-check.
+- `web/compare.html` — segment-aligned diff across hosts. A green banner means the rule body is verbatim-identical everywhere and only packaging differs; a red banner means a rule body was edited.
+
+Open locally:
+
+```bash
+open web/index.html        # macOS
+start web\index.html       # Windows
+```
+
+**Note on `file://`:** mobile browsers block script loading from `file://`, so a phone opening a copied file renders styles but no host list. Serve over http(s) for mobile checks.
+
+**Sample data only.** `web/fixtures/manifest.sample.json` is hand-written fixture data for the demo. It is not a real generated manifest, and nothing in `web/` reads from `dist/`. Real artifacts are produced by the pipeline, not by this page.
+
+## Vendored release assets
 Each tag publishes a verifiable bundle for downstream vendors:
 
 - `reuse-before-build-v<version>.zip` — a clean `git archive` snapshot of the tag.
